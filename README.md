@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Toknary
 
-## Getting Started
+See how much you could save on your LLM API bill.
 
-First, run the development server:
+> TODO: 2–3 sentences on what Toknary is and who it's for.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**Live app:** TODO: deployed URL
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Screenshots
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+TODO: add at least 3 screenshots.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demo video
 
-## Learn More
+TODO: demo video link.
 
-To learn more about Next.js, take a look at the following resources:
+## Quick start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+TODO
 
-## Deploy on Vercel
+### Run locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+TODO
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Deploy
+
+TODO
+
+### Environment variables
+
+TODO: list every variable from `.env.example` and what it's for.
+
+## Scripts
+
+TODO: describe `dev`, `build`, `lint`, `typecheck` and `test`.
+
+## Decisions
+
+TODO: 5 trade-offs and why.
+
+1. TODO
+2. TODO
+3. TODO
+4. TODO
+5. TODO
+
+## License
+
+See [LICENSE](./LICENSE).
