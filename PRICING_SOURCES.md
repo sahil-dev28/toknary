@@ -67,6 +67,7 @@ Notes:
 - Gemini caching is billed as cached-token reads plus hourly storage, not as a separate write price.
 - Starting 2027-01-12, cache writes on all Gemini 4 models cost 1.25x the base input rate (not yet modeled).
 - Tiers: gemini-4-carbon = flagship, gemini-3.8-flash = mid, gemini-3.5-flash-lite = small.
+- Artificial Analysis lists Gemini 3.8 Flash as deprecated, but Google's deprecations page (https://aistudio.google.com/docs/deprecations, checked 2026-12-17) shows it as stable with no shutdown date, so it is not flagged.
 
 ## Mistral
 

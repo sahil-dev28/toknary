@@ -97,6 +97,18 @@ export interface ModelPricing {
   readonly batchSourceUrl?: string;
   readonly checkedAt: IsoDate;
   readonly notes: readonly string[];
+  /**
+   * Set only when the provider's own deprecations page marks the model as
+   * deprecated. A deprecated model can still be a user's current model, but
+   * must never be recommended.
+   */
+  readonly deprecated?: Deprecation;
+}
+
+export interface Deprecation {
+  /** The provider's official deprecations page. */
+  readonly sourceUrl: string;
+  readonly checkedAt: IsoDate;
 }
 
 const CHECKED_AT = "2026-12-16";

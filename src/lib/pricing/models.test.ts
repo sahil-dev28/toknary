@@ -120,6 +120,18 @@ describe("model pricing data", () => {
     }
   });
 
+  it("every deprecated model cites an official source and a valid date", () => {
+    for (const model of models) {
+      if (model.deprecated === undefined) continue;
+      expect(isOfficialUrl(model.deprecated.sourceUrl), model.id).toBe(true);
+      expect(model.deprecated.checkedAt, model.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(
+        Number.isNaN(Date.parse(model.deprecated.checkedAt)),
+        model.id,
+      ).toBe(false);
+    }
+  });
+
   it("every model has a valid checkedAt date", () => {
     for (const model of models) {
       expect(model.checkedAt, model.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
