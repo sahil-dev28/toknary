@@ -46,6 +46,25 @@ TODO: 5 trade-offs and why.
 4. TODO
 5. TODO
 
+### Cost engine assumptions
+
+The cost engine (`src/lib/engine/`) is plain TypeScript: no AI, and it never reads the clock (the date is passed in). It applies the levers in a fixed order (downgrade → routing → caching → batch), each on the result of the one before, so savings are never counted twice. Every guess lives in `src/lib/engine/assumptions.ts`:
+
+| Constant | Value | Why |
+|---|---|---|
+| `ROUTING_EASY_SHARE` | 0.3 | Share of requests treated as easy and sent to the provider's small model. We can't see the prompts, so we guess low on purpose. Never applied to "must stay frontier" workloads. |
+| `CACHE_HIT_RATE` | 0.9 | Share of requests that find the repeated prefix in the cache; the rest pay to write it. It is flat: with very low traffic, short cache lifetimes (e.g. 5 minutes) mean real hit rates are lower. |
+| `HOURS_PER_MONTH` | 730 | For cache storage fees billed per hour (one copy of the prefix kept all month). |
+| `COMMITTED_DISCOUNT` | 0.2 | Meterline committed capacity: an assumed 20% off what's left after the other levers. An assumption, not a quote, and shown separately. |
+| `COMMITTED_MIN_MONTHLY` | 1000 | Committed capacity is only offered at $1,000+/month left, because real commitments need volume. |
+| `MIN_WORTHWHILE_SAVINGS` | 50 | Under $50/month of savings (self-serve levers only), the report says the setup is already efficient. |
+
+Other simplifications:
+
+- **Current cost** uses list prices and assumes no caching or batch today. The report carries a flag for this so the results page can say so.
+- **Downgrade** compares models on list price for the line's token mix only. Caching and batch don't influence which model is picked, so in rare cases a pricier model with better caching could be cheaper overall.
+- **Batch** discounts apply to tokens that aren't cached; cached tokens keep their cache price. Where a provider says batch doesn't stack with caching (Groq), the engine keeps whichever is cheaper.
+
 ## License
 
 See [LICENSE](./LICENSE).
