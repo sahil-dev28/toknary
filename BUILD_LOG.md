@@ -2,15 +2,15 @@
 
 ## Day 1 — 2026-12-16
 
-**Hours worked:** TODO
+**Hours worked:** 4
 
-**Shipped today:** TODO
+**Shipped today:** Named the app Toknary. Set up Next.js, TypeScript, Tailwind, shadcn/ui, Vitest and a GitHub Actions CI workflow (lint, typecheck, test), plus all required docs files, the license, .env.example and a placeholder page on Vercel. Collected official prices for 18 models across 6 providers into PRICING_SOURCES.md, and added typed pricing data with tests.
 
-**Learned:** TODO
+**Learned:** Providers price caching very differently (write + read, read + storage per hour, or a flat discount), so each style got its own type. CI needs next typegen before tsc, because next-env.d.ts is gitignored.
 
-**Stuck on:** TODO
+**Stuck on:** Finding an open-weight hosted model with clear prices. Groq's Llama prices say "Contact Sales" and Together's Qwen Plus is proprietary, so I used Groq gpt-oss.
 
-**Tomorrow:** TODO
+**Tomorrow:** Research model quality tiers per task type and start the cost engine.
 
 ## Day 2 — 2026-12-17
 
