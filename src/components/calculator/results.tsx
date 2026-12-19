@@ -1,7 +1,9 @@
 import type { Ref } from "react";
 
+import { EfficientBox } from "@/components/calculator/efficient-box";
 import { LeverChart } from "@/components/calculator/lever-chart";
 import { LineCard } from "@/components/calculator/line-card";
+import { MeterlineBox } from "@/components/calculator/meterline-box";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/engine";
 import { formatPercent, formatUsd } from "@/lib/engine/prices";
@@ -10,6 +12,7 @@ import {
   formatDate,
   type PriceChange,
 } from "@/lib/pricing/pricing-date";
+import { showsMeterlineBox } from "@/lib/report/offers";
 
 export function Results({
   report,
@@ -26,6 +29,7 @@ export function Results({
   readonly formId: string;
   readonly headingRef: Ref<HTMLHeadingElement>;
 }) {
+  const meterlineBox = showsMeterlineBox(report);
   return (
     <section aria-labelledby="results-title" className="flex flex-col gap-5">
       <div className="rounded-2xl border bg-card p-5 shadow-xs sm:p-8">
@@ -45,8 +49,13 @@ export function Results({
           tabIndex={-1}
           className="scroll-mt-8 text-2xl font-semibold tracking-tight text-balance outline-none"
         >
-          {report.message}
+          {report.headline}
         </h2>
+        {report.committedMention && !meterlineBox && (
+          <p className="mt-2 text-muted-foreground">
+            {report.committedMention} That is an assumption, not a quote.
+          </p>
+        )}
         <Headline report={report} />
         <Assumptions report={report} priceChanges={priceChanges} />
         <div className="mt-8 border-t pt-8">
@@ -56,6 +65,10 @@ export function Results({
       {report.lines.map((result, index) => (
         <LineCard key={index} result={result} position={index + 1} />
       ))}
+      {meterlineBox && <MeterlineBox report={report} />}
+      {report.verdict === "already-efficient" && (
+        <EfficientBox report={report} />
+      )}
     </section>
   );
 }

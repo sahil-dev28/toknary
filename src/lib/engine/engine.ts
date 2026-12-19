@@ -177,13 +177,14 @@ export function analyse(
   const committed = committedCapacity(optimisedMonthly);
 
   const efficient = monthlySavings < MIN_WORTHWHILE_SAVINGS;
-  let message = efficient
+  const headline = efficient
     ? "Your setup is already efficient."
     : `You could save ${formatUsd(monthlySavings)}/month (${formatUsd(monthlySavings * MONTHS_PER_YEAR)}/year).`;
+  let committedMention: string | null = null;
   if (committed.applies) {
-    message += efficient
-      ? ` Meterline's committed pricing could still save you ${formatUsd(committed.monthlySaving)}/month.`
-      : ` Meterline's committed pricing could save a further ${formatUsd(committed.monthlySaving)}/month.`;
+    committedMention = efficient
+      ? `Meterline's committed pricing could still save you ${formatUsd(committed.monthlySaving)}/month.`
+      : `Meterline's committed pricing could save a further ${formatUsd(committed.monthlySaving)}/month.`;
   }
 
   return {
@@ -197,7 +198,9 @@ export function analyse(
     },
     committed,
     verdict: efficient ? "already-efficient" : "savings",
-    message,
+    headline,
+    committedMention,
+    message: committedMention ? `${headline} ${committedMention}` : headline,
     assumptions: {
       currentCostExcludesCachingAndBatch: true,
       notes: ASSUMPTION_NOTES,

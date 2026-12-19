@@ -98,6 +98,11 @@ export interface Report {
   };
   readonly committed: CommittedResult;
   readonly verdict: "savings" | "already-efficient";
+  /** The verdict in one sentence. */
+  readonly headline: string;
+  /** One sentence on committed capacity, or null when it isn't offered. */
+  readonly committedMention: string | null;
+  /** Headline and committed mention together. */
   readonly message: string;
   readonly assumptions: {
     readonly currentCostExcludesCachingAndBatch: true;

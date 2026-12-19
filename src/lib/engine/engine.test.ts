@@ -128,6 +128,20 @@ describe("analyse", () => {
     );
   });
 
+  it("keeps the committed mention apart from the headline", () => {
+    const efficient = analyse(
+      [{ ...ministralEasy, requestsPerMonth: 20_000_000 }],
+      { asOf },
+    );
+    expect(efficient.headline).toBe("Your setup is already efficient.");
+    expect(efficient.committedMention).toBe(
+      "Meterline's committed pricing could still save you $240/month.",
+    );
+    const small = analyse([fableCode], { asOf });
+    expect(small.message).toBe(small.headline);
+    expect(small.committedMention).toBeNull();
+  });
+
   it("reports savings above $50", () => {
     const report = analyse([{ ...fableCode, requestsPerMonth: 10_000 }], {
       asOf,
