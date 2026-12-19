@@ -4,9 +4,17 @@ import { addWorkloads } from "@/lib/intake/lines";
 import type { IntakeWorkload } from "@/lib/intake/output";
 import { createLine, editLine, exampleLine } from "@/lib/workload/schema";
 
-const { id: _id, ...values } = exampleLine();
 const WORKLOAD: IntakeWorkload = {
-  values: { ...values, model: "gpt-6.2-sol" },
+  values: {
+    model: "gpt-6.2-sol",
+    requestsPerMonth: "40,000",
+    avgInputTokens: "2,000",
+    avgOutputTokens: "300",
+    task: "chat",
+    requirement: "good-enough",
+    repeatedPrefixPercent: "50",
+    deferrablePercent: "0",
+  },
   guessed: ["model"],
   note: "GPT-4-class read as GPT-6.2 Sol.",
 };
