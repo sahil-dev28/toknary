@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ASSUMPTION_NOTES } from "@/lib/engine/assumptions";
 import { analyse } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
-import { MODELS, type ModelId } from "@/lib/pricing/models";
+import { MODELS, type IsoDate, type ModelId } from "@/lib/pricing/models";
 import type {
   KnownModel,
   QualityRequirement,
@@ -252,5 +252,22 @@ describe("analyse", () => {
     expect(caching.reason).toBe("Saves less than a cent a month.");
     expect(result.slices.some((s) => s.cached)).toBe(false);
     expect(result.optimisedMonthly).toBe(result.currentMonthly);
+  });
+
+  it("rejects an asOf that isn't a real YYYY-MM-DD date", () => {
+    for (const bad of [
+      "12/18/2026",
+      "Jan 5 2027",
+      "2026-1-5",
+      "2026-13-01",
+      "2026-02-30",
+      "2026-12-18T00:00:00Z",
+      "",
+    ]) {
+      expect(() => analyse([fableCode], { asOf: bad as IsoDate }), bad).toThrow(
+        /asOf/,
+      );
+    }
+    expect(() => analyse([fableCode], { asOf: "2028-02-29" })).not.toThrow();
   });
 });

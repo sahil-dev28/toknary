@@ -36,6 +36,11 @@ describe("currentMonthlyCost", () => {
     expect(currentMonthlyCost(fable, ctx)).toBeCloseTo(36, 9);
   });
 
+  it("still bills input tokens when there is no output", () => {
+    const sonnet = line("anthropic", "claude-sonnet-5-5", 1000, 2000, 0);
+    expect(currentMonthlyCost(sonnet, ctx)).toBeCloseTo(4, 9);
+  });
+
   it("uses the price period in effect on asOf", () => {
     const flash = line("google", "gemini-3.8-flash", 1000, 1000, 1000);
     expect(

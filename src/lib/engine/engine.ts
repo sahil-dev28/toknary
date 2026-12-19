@@ -53,6 +53,18 @@ const SELF_SERVE_LEVERS: readonly (readonly [LeverId, Lever])[] = [
   ["batch", applyBatch],
 ];
 
+/** Price periods are picked by comparing date strings, so the format matters. */
+function validateAsOf(asOf: IsoDate) {
+  const parsed = new Date(`${asOf}T00:00:00Z`);
+  const isRealDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(asOf) &&
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === asOf;
+  if (!isRealDate) {
+    throw new Error(`asOf must be a real YYYY-MM-DD date, got "${asOf}"`);
+  }
+}
+
 function validate(line: WorkloadLine, index: number, ctx: EngineContext) {
   const fail = (problem: string): never => {
     throw new Error(`Line ${index + 1}: ${problem}`);
@@ -155,6 +167,7 @@ export function analyse(
     asOf: options.asOf,
     models: options.models ?? MODELS,
   };
+  validateAsOf(options.asOf);
   lines.forEach((line, index) => validate(line, index, ctx));
 
   const results = lines.map((line) => analyseLine(line, ctx));
