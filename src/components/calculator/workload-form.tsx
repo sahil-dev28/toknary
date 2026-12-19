@@ -17,10 +17,13 @@ import {
 import { saveLines } from "@/lib/workload/storage";
 
 export function WorkloadForm({
+  id,
   initialLines,
   onEdit,
   onSubmit,
 }: {
+  /** Lets a button outside the form submit it. */
+  readonly id: string;
   readonly initialLines: readonly FormLine[];
   readonly onEdit: () => void;
   readonly onSubmit: (lines: WorkloadLine[]) => void;
@@ -84,6 +87,7 @@ export function WorkloadForm({
 
   return (
     <form
+      id={id}
       noValidate
       onSubmit={submit}
       aria-label="Your LLM workloads"

@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 
+import { Results } from "@/components/calculator/results";
 import { WorkloadForm } from "@/components/calculator/workload-form";
 import { analyse, type Report, type WorkloadLine } from "@/lib/engine";
 import { exampleLine } from "@/lib/workload/schema";
 import { loadLines } from "@/lib/workload/storage";
+
+const FORM_ID = "workload-form";
 
 const subscribeToNothing = () => () => {};
 
@@ -30,23 +34,37 @@ function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
     () => (canReadSaved ? loadLines() : null) ?? [exampleLine()],
   );
   const [report, setReport] = useState<Report | null>(null);
+  const [outOfDate, setOutOfDate] = useState(false);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
 
   function run(lines: WorkloadLine[]) {
     // Read the date here, not while rendering: the page is prerendered.
     const today = new Date().toISOString().slice(0, 10);
-    setReport(analyse(lines, { asOf: today }));
+    // flushSync: the results must be on the page before focus moves there.
+    flushSync(() => {
+      setReport(analyse(lines, { asOf: today }));
+      setOutOfDate(false);
+    });
+    resultsHeading.current?.focus({ preventScroll: true });
+    resultsHeading.current?.scrollIntoView({ block: "start" });
   }
 
   return (
     <div className="flex flex-col gap-8">
       <WorkloadForm
+        id={FORM_ID}
         initialLines={initialLines}
-        onEdit={() => setReport(null)}
+        onEdit={() => setOutOfDate(true)}
         onSubmit={run}
       />
-      <p role="status" className="text-center text-lg font-medium">
-        {report?.message}
-      </p>
+      {report && (
+        <Results
+          report={report}
+          outOfDate={outOfDate}
+          formId={FORM_ID}
+          headingRef={resultsHeading}
+        />
+      )}
     </div>
   );
 }
