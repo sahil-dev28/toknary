@@ -3,16 +3,18 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
+import { IntakeBox } from "@/components/calculator/intake-box";
 import { Results } from "@/components/calculator/results";
 import { WorkloadForm } from "@/components/calculator/workload-form";
 import { analyse, type Report, type WorkloadLine } from "@/lib/engine";
+import { addWorkloads } from "@/lib/intake/lines";
 import {
   announcedChanges,
   pricingDate,
   type PriceChange,
 } from "@/lib/pricing/pricing-date";
-import { exampleLine } from "@/lib/workload/schema";
-import { loadLines } from "@/lib/workload/storage";
+import { exampleLine, type FormLine } from "@/lib/workload/schema";
+import { loadLines, saveLines } from "@/lib/workload/storage";
 
 const FORM_ID = "workload-form";
 
@@ -27,21 +29,47 @@ function useHydrated(): boolean {
   );
 }
 
-export function Calculator() {
+export function Calculator({
+  aiEnabled,
+}: {
+  /** False when the server has no API key: the form then works on its own. */
+  readonly aiEnabled: boolean;
+}) {
   const hydrated = useHydrated();
   // The server can't see saved state, so it renders the example. The key
   // remounts the calculator once the browser can read what was saved.
-  return <CalculatorBody key={String(hydrated)} canReadSaved={hydrated} />;
+  return (
+    <CalculatorBody
+      key={String(hydrated)}
+      canReadSaved={hydrated}
+      aiEnabled={aiEnabled}
+    />
+  );
 }
 
-function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
-  const [initialLines] = useState(
+function CalculatorBody({
+  canReadSaved,
+  aiEnabled,
+}: {
+  readonly canReadSaved: boolean;
+  readonly aiEnabled: boolean;
+}) {
+  const [lines, setLines] = useState<readonly FormLine[]>(
     () => (canReadSaved ? loadLines() : null) ?? [exampleLine()],
   );
+  // The AI answers later, when `lines` from that render may be out of date.
+  const latestLines = useRef(lines);
   const [report, setReport] = useState<Report | null>(null);
   const [priceChanges, setPriceChanges] = useState<PriceChange[]>([]);
   const [outOfDate, setOutOfDate] = useState(false);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
+
+  function changeLines(next: readonly FormLine[]) {
+    latestLines.current = next;
+    setLines(next);
+    saveLines(next);
+    setOutOfDate(true);
+  }
 
   function run(lines: WorkloadLine[]) {
     // Read the date here, not while rendering: the page is prerendered.
@@ -58,10 +86,17 @@ function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
 
   return (
     <div className="flex flex-col gap-8">
+      {aiEnabled && (
+        <IntakeBox
+          onWorkloads={(workloads) =>
+            changeLines(addWorkloads(latestLines.current, workloads))
+          }
+        />
+      )}
       <WorkloadForm
         id={FORM_ID}
-        initialLines={initialLines}
-        onEdit={() => setOutOfDate(true)}
+        lines={lines}
+        onChange={changeLines}
         onSubmit={run}
       />
       {report && (

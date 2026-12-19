@@ -13,7 +13,7 @@ export default function Home() {
           six providers and show you what to change, and when not to.
         </p>
       </header>
-      <Calculator />
+      <Calculator aiEnabled={Boolean(process.env.LLM_API_KEY)} />
     </main>
   );
 }

@@ -15,21 +15,19 @@ import {
   type FormLine,
   type LineErrors,
 } from "@/lib/workload/schema";
-import { saveLines } from "@/lib/workload/storage";
 
 export function WorkloadForm({
   id,
-  initialLines,
-  onEdit,
+  lines,
+  onChange,
   onSubmit,
 }: {
   /** Lets a button outside the form submit it. */
   readonly id: string;
-  readonly initialLines: readonly FormLine[];
-  readonly onEdit: () => void;
+  readonly lines: readonly FormLine[];
+  readonly onChange: (lines: readonly FormLine[]) => void;
   readonly onSubmit: (lines: WorkloadLine[]) => void;
 }) {
-  const [lines, setLines] = useState(initialLines);
   const [errors, setErrors] = useState<Record<string, LineErrors>>({});
   const addButton = useRef<HTMLButtonElement>(null);
 
@@ -38,14 +36,8 @@ export function WorkloadForm({
     0,
   );
 
-  function update(next: readonly FormLine[]) {
-    setLines(next);
-    saveLines(next);
-    onEdit();
-  }
-
   function changeField(id: string, field: FormField, value: string) {
-    update(
+    onChange(
       lines.map((line) =>
         line.id === id ? editLine(line, field, value) : line,
       ),
@@ -60,7 +52,7 @@ export function WorkloadForm({
   // flushSync: the new card or message must be on the page before focus moves.
   function addLine() {
     const line = createLine(lines);
-    flushSync(() => update([...lines, line]));
+    flushSync(() => onChange([...lines, line]));
     document.getElementById(fieldId(line.id, "model"))?.focus();
   }
 
@@ -68,7 +60,7 @@ export function WorkloadForm({
     const restErrors = { ...errors };
     delete restErrors[id];
     flushSync(() => {
-      update(lines.filter((line) => line.id !== id));
+      onChange(lines.filter((line) => line.id !== id));
       setErrors(restErrors);
     });
     addButton.current?.focus();
