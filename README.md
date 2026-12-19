@@ -62,6 +62,7 @@ The cost engine (`src/lib/engine/`) is plain TypeScript: no AI, and it never rea
 
 Other simplifications:
 
+- **Announced price changes** within the next 12 months are priced in from the start, for current and recommended models alike, so the yearly figure holds. The page names each change. (`src/lib/pricing/pricing-date.ts`)
 - **Current cost** uses list prices and assumes no caching or batch today. The report carries a flag for this so the results page can say so.
 - **Downgrade** compares models on list price for the line's token mix only. Caching and batch don't influence which model is picked, so in rare cases a pricier model with better caching could be cheaper overall.
 - **Batch and caching** are combined only where the provider says they stack. [Anthropic does](https://platform.claude.com/docs/en/build-with-claude/batch-processing), so its batched cache reads and writes also get the batch discount. Anthropic calls cache hits in a batch "best-effort", typically 30% to 98%, so our flat 90% is on the optimistic side there. Groq says they don't stack, so the engine keeps whichever is cheaper. For the others, cached tokens keep their cache price, which may understate savings.

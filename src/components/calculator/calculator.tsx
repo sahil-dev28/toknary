@@ -6,6 +6,11 @@ import { flushSync } from "react-dom";
 import { Results } from "@/components/calculator/results";
 import { WorkloadForm } from "@/components/calculator/workload-form";
 import { analyse, type Report, type WorkloadLine } from "@/lib/engine";
+import {
+  announcedChanges,
+  pricingDate,
+  type PriceChange,
+} from "@/lib/pricing/pricing-date";
 import { exampleLine } from "@/lib/workload/schema";
 import { loadLines } from "@/lib/workload/storage";
 
@@ -34,6 +39,7 @@ function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
     () => (canReadSaved ? loadLines() : null) ?? [exampleLine()],
   );
   const [report, setReport] = useState<Report | null>(null);
+  const [priceChanges, setPriceChanges] = useState<PriceChange[]>([]);
   const [outOfDate, setOutOfDate] = useState(false);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
@@ -42,7 +48,8 @@ function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
     const today = new Date().toISOString().slice(0, 10);
     // flushSync: the results must be on the page before focus moves there.
     flushSync(() => {
-      setReport(analyse(lines, { asOf: today }));
+      setReport(analyse(lines, { asOf: pricingDate(today) }));
+      setPriceChanges(announcedChanges(today));
       setOutOfDate(false);
     });
     resultsHeading.current?.focus({ preventScroll: true });
@@ -60,6 +67,7 @@ function CalculatorBody({ canReadSaved }: { readonly canReadSaved: boolean }) {
       {report && (
         <Results
           report={report}
+          priceChanges={priceChanges}
           outOfDate={outOfDate}
           formId={FORM_ID}
           headingRef={resultsHeading}

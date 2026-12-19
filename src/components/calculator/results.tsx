@@ -5,22 +5,22 @@ import { LineCard } from "@/components/calculator/line-card";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/engine";
 import { formatPercent, formatUsd } from "@/lib/engine/prices";
-import type { IsoDate } from "@/lib/pricing/models";
-
-function formatDate(date: IsoDate): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-}
+import {
+  describeChanges,
+  formatDate,
+  type PriceChange,
+} from "@/lib/pricing/pricing-date";
 
 export function Results({
   report,
+  priceChanges,
   outOfDate,
   formId,
   headingRef,
 }: {
   readonly report: Report;
+  /** Announced changes the report's prices already include. */
+  readonly priceChanges: readonly PriceChange[];
   /** True when the form changed after this report was made. */
   readonly outOfDate: boolean;
   readonly formId: string;
@@ -48,7 +48,7 @@ export function Results({
           {report.message}
         </h2>
         <Headline report={report} />
-        <Assumptions report={report} />
+        <Assumptions report={report} priceChanges={priceChanges} />
         <div className="mt-8 border-t pt-8">
           <LeverChart report={report} />
         </div>
@@ -113,14 +113,32 @@ function Figure({
   );
 }
 
-function Assumptions({ report }: { readonly report: Report }) {
+function Assumptions({
+  report,
+  priceChanges,
+}: {
+  readonly report: Report;
+  readonly priceChanges: readonly PriceChange[];
+}) {
+  const usesChangingModel = report.lines.some(({ line }) =>
+    priceChanges.some((change) => change.model === line.model),
+  );
   const [currentCostNote, ...otherNotes] = report.assumptions.notes;
   return (
     <div className="mt-6 text-sm leading-6 text-muted-foreground">
       <p>
         {currentCostNote} If you already do, your real bill and savings are
-        probably lower. Prices in effect on {formatDate(report.asOf)}.
+        probably lower.{" "}
+        {priceChanges.length === 0 &&
+          `Prices in effect on ${formatDate(report.asOf)}.`}
       </p>
+      {priceChanges.length > 0 && (
+        <p className="mt-2 font-medium text-foreground">
+          {describeChanges(priceChanges)}
+          {usesChangingModel &&
+            " You use a model that changes, so “You spend now” shows its new price, not today’s bill."}
+        </p>
+      )}
       <details className="mt-1">
         <summary className="w-fit cursor-pointer rounded-sm font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/30">
           Other assumptions
