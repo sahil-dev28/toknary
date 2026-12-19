@@ -110,8 +110,21 @@ describe("analyse", () => {
 
   it("reports savings under $50 honestly", () => {
     const report = analyse([fableCode], { asOf });
-    expect(report.verdict).toBe("already-efficient");
+    expect(report.verdict).toBe("small-savings");
     expect(report.totals.monthlySavings).toBeCloseTo(35.55, 9);
+    expect(report.message).toBe(
+      "You could save $36/month, but it may not be worth the work.",
+    );
+  });
+
+  it("calls a setup efficient when it would save less than $1 a month", () => {
+    const report = analyse([{ ...fableCode, requestsPerMonth: 28 }], { asOf });
+    expect(report.totals.monthlySavings).toBeCloseTo(0.9954, 9);
+    expect(report.verdict).toBe("already-efficient");
+    expect(report.message).toBe("Your setup is already efficient.");
+    expect(
+      analyse([{ ...fableCode, requestsPerMonth: 29 }], { asOf }).verdict,
+    ).toBe("small-savings");
   });
 
   it("mentions committed pricing when spend is high but efficient", () => {

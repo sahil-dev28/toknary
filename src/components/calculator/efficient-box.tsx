@@ -6,9 +6,17 @@ import {
 } from "@/lib/engine/assumptions";
 import { formatUsd } from "@/lib/engine/prices";
 
+function explanation({ verdict, totals }: Report): string {
+  if (verdict === "small-savings") {
+    return `The changes above would save less than ${formatUsd(MIN_WORTHWHILE_SAVINGS)}/month, and switching takes time and testing.`;
+  }
+  return totals.monthlySavings < MIN_LEVER_SAVING
+    ? "We checked cheaper models, routing, caching and batch, and none of them would lower this bill."
+    : "The changes above would save less than a dollar a month.";
+}
+
 /** Shown when there is little or nothing to save, instead of a sales pitch. */
 export function EfficientBox({ report }: { readonly report: Report }) {
-  const { monthlySavings } = report.totals;
   return (
     <aside
       aria-labelledby="efficient-title"
@@ -18,15 +26,12 @@ export function EfficientBox({ report }: { readonly report: Report }) {
         id="efficient-title"
         className="text-xl font-semibold tracking-tight text-balance"
       >
-        {monthlySavings < MIN_LEVER_SAVING
-          ? "Nothing to change right now"
-          : "Probably not worth changing right now"}
+        {report.verdict === "small-savings"
+          ? "Probably not worth changing right now"
+          : "Nothing to change right now"}
       </h3>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-        {monthlySavings < MIN_LEVER_SAVING
-          ? "We checked cheaper models, routing, caching and batch, and none of them would lower this bill."
-          : `The changes above would save ${formatUsd(monthlySavings)}/month. That is under ${formatUsd(MIN_WORTHWHILE_SAVINGS)}, so they may not be worth the work.`}{" "}
-        Prices change often, though.
+        {explanation(report)} Prices change often, though.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button

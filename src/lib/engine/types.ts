@@ -97,7 +97,7 @@ export interface Report {
     readonly annualSavings: number;
   };
   readonly committed: CommittedResult;
-  readonly verdict: "savings" | "already-efficient";
+  readonly verdict: "savings" | "small-savings" | "already-efficient";
   /** The verdict in one sentence. */
   readonly headline: string;
   /** One sentence on committed capacity, or null when it isn't offered. */

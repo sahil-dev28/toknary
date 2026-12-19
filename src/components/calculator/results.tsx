@@ -66,7 +66,7 @@ export function Results({
         <LineCard key={index} result={result} position={index + 1} />
       ))}
       {meterlineBox && <MeterlineBox report={report} />}
-      {report.verdict === "already-efficient" && (
+      {report.verdict !== "savings" && (
         <EfficientBox report={report} />
       )}
     </section>

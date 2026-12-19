@@ -38,9 +38,12 @@ export const COMMITTED_MIN_MONTHLY = 1000;
 
 /**
  * Below this monthly saving (self-serve levers only) the report says the
- * setup is already efficient instead of selling a small number.
+ * change may not be worth the work instead of selling a small number.
  */
 export const MIN_WORTHWHILE_SAVINGS = 50;
+
+/** Below this monthly saving the report calls the setup already efficient. */
+export const MIN_NOTICEABLE_SAVINGS = 1;
 
 /** A lever saving less than this per month (one cent) counts as not applied. */
 export const MIN_LEVER_SAVING = 0.01;

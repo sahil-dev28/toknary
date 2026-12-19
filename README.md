@@ -57,7 +57,8 @@ The cost engine (`src/lib/engine/`) is plain TypeScript: no AI, and it never rea
 | `HOURS_PER_MONTH` | 730 | For cache storage fees billed per hour (one copy of the prefix kept all month). |
 | `COMMITTED_DISCOUNT` | 0.2 | Meterline committed capacity: an assumed 20% off what's left after the other levers. An assumption, not a quote, and shown separately. |
 | `COMMITTED_MIN_MONTHLY` | 1000 | Committed capacity is only offered at $1,000+/month left, because real commitments need volume. |
-| `MIN_WORTHWHILE_SAVINGS` | 50 | Under $50/month of savings (self-serve levers only), the report says the setup is already efficient. |
+| `MIN_WORTHWHILE_SAVINGS` | 50 | Under $50/month of savings (self-serve levers only), the report says the change may not be worth the work. |
+| `MIN_NOTICEABLE_SAVINGS` | 1 | Under $1/month of savings, the report says the setup is already efficient. |
 | `MIN_LEVER_SAVING` | 0.01 | A lever that saves less than a cent a month counts as not applied. |
 
 Other simplifications:

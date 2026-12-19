@@ -10,6 +10,7 @@
 import {
   ASSUMPTION_NOTES,
   MIN_LEVER_SAVING,
+  MIN_NOTICEABLE_SAVINGS,
   MIN_WORTHWHILE_SAVINGS,
 } from "@/lib/engine/assumptions";
 import { applyBatch } from "@/lib/engine/levers/batch";
@@ -176,13 +177,21 @@ export function analyse(
   const monthlySavings = currentMonthly - optimisedMonthly;
   const committed = committedCapacity(optimisedMonthly);
 
-  const efficient = monthlySavings < MIN_WORTHWHILE_SAVINGS;
-  const headline = efficient
-    ? "Your setup is already efficient."
-    : `You could save ${formatUsd(monthlySavings)}/month (${formatUsd(monthlySavings * MONTHS_PER_YEAR)}/year).`;
+  let verdict: Report["verdict"];
+  let headline: string;
+  if (monthlySavings < MIN_NOTICEABLE_SAVINGS) {
+    verdict = "already-efficient";
+    headline = "Your setup is already efficient.";
+  } else if (monthlySavings < MIN_WORTHWHILE_SAVINGS) {
+    verdict = "small-savings";
+    headline = `You could save ${formatUsd(monthlySavings)}/month, but it may not be worth the work.`;
+  } else {
+    verdict = "savings";
+    headline = `You could save ${formatUsd(monthlySavings)}/month (${formatUsd(monthlySavings * MONTHS_PER_YEAR)}/year).`;
+  }
   let committedMention: string | null = null;
   if (committed.applies) {
-    committedMention = efficient
+    committedMention = verdict === "already-efficient"
       ? `Meterline's committed pricing could still save you ${formatUsd(committed.monthlySaving)}/month.`
       : `Meterline's committed pricing could save a further ${formatUsd(committed.monthlySaving)}/month.`;
   }
@@ -197,7 +206,7 @@ export function analyse(
       annualSavings: monthlySavings * MONTHS_PER_YEAR,
     },
     committed,
-    verdict: efficient ? "already-efficient" : "savings",
+    verdict,
     headline,
     committedMention,
     message: committedMention ? `${headline} ${committedMention}` : headline,

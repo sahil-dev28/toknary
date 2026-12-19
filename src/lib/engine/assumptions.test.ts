@@ -7,6 +7,7 @@ import {
   COMMITTED_MIN_MONTHLY,
   HOURS_PER_MONTH,
   MIN_LEVER_SAVING,
+  MIN_NOTICEABLE_SAVINGS,
   MIN_WORTHWHILE_SAVINGS,
   ROUTING_EASY_SHARE,
 } from "@/lib/engine/assumptions";
@@ -20,6 +21,7 @@ describe("assumptions", () => {
     expect(COMMITTED_MIN_MONTHLY).toBe(1000);
     expect(MIN_WORTHWHILE_SAVINGS).toBe(50);
     expect(MIN_LEVER_SAVING).toBe(0.01);
+    expect(MIN_NOTICEABLE_SAVINGS).toBe(1);
   });
 
   it("writes every assumption down as a plain sentence", () => {
