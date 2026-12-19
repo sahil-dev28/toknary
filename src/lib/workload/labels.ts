@@ -1,4 +1,9 @@
-import type { QualityRequirement, TaskType } from "@/lib/tiers/tiers";
+import type { LeverId } from "@/lib/engine";
+import type {
+  QualityRequirement,
+  QualityTier,
+  TaskType,
+} from "@/lib/tiers/tiers";
 
 export const TASK_LABELS: Readonly<Record<TaskType, string>> = {
   chat: "Chat",
@@ -24,4 +29,17 @@ export const REQUIREMENT_LABELS: Readonly<
     label: "Cheapest that works",
     help: "Any model, including basic ones.",
   },
+};
+
+export const LEVER_LABELS: Readonly<Record<LeverId, string>> = {
+  downgrade: "Cheaper model",
+  routing: "Routing easy requests",
+  caching: "Prompt caching",
+  batch: "Batch",
+};
+
+export const TIER_LABELS: Readonly<Record<QualityTier, string>> = {
+  frontier: "Frontier",
+  good: "Good",
+  basic: "Basic",
 };

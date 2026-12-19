@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 
 import { LeverChart } from "@/components/calculator/lever-chart";
+import { LineCard } from "@/components/calculator/line-card";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/engine";
 import { formatPercent, formatUsd } from "@/lib/engine/prices";
@@ -26,33 +27,35 @@ export function Results({
   readonly headingRef: Ref<HTMLHeadingElement>;
 }) {
   return (
-    <section
-      aria-labelledby="results-title"
-      className="rounded-2xl border bg-card p-5 shadow-xs sm:p-8"
-    >
-      <div role="status">
-        {outOfDate && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            <p>You changed the form, so these results are out of date.</p>
-            <Button type="submit" form={formId} variant="outline" size="lg">
-              Update results
-            </Button>
-          </div>
-        )}
+    <section aria-labelledby="results-title" className="flex flex-col gap-5">
+      <div className="rounded-2xl border bg-card p-5 shadow-xs sm:p-8">
+        <div role="status">
+          {outOfDate && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <p>You changed the form, so these results are out of date.</p>
+              <Button type="submit" form={formId} variant="outline" size="lg">
+                Update results
+              </Button>
+            </div>
+          )}
+        </div>
+        <h2
+          id="results-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="scroll-mt-8 text-2xl font-semibold tracking-tight text-balance outline-none"
+        >
+          {report.message}
+        </h2>
+        <Headline report={report} />
+        <Assumptions report={report} />
+        <div className="mt-8 border-t pt-8">
+          <LeverChart report={report} />
+        </div>
       </div>
-      <h2
-        id="results-title"
-        ref={headingRef}
-        tabIndex={-1}
-        className="scroll-mt-8 text-2xl font-semibold tracking-tight text-balance outline-none"
-      >
-        {report.message}
-      </h2>
-      <Headline report={report} />
-      <Assumptions report={report} />
-      <div className="mt-8 border-t pt-8">
-        <LeverChart report={report} />
-      </div>
+      {report.lines.map((result, index) => (
+        <LineCard key={index} result={result} position={index + 1} />
+      ))}
     </section>
   );
 }

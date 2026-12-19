@@ -1,13 +1,7 @@
-import type { LeverId, Report } from "@/lib/engine";
+import type { Report } from "@/lib/engine";
 import { formatUsd } from "@/lib/engine/prices";
 import { leverTotals } from "@/lib/report/lever-totals";
-
-const LEVER_LABELS: Readonly<Record<LeverId, string>> = {
-  downgrade: "Cheaper model",
-  routing: "Routing easy requests",
-  caching: "Prompt caching",
-  batch: "Batch",
-};
+import { LEVER_LABELS } from "@/lib/workload/labels";
 
 /** Plain HTML bars: every value is written out, so nothing hides in a hover. */
 export function LeverChart({ report }: { readonly report: Report }) {
