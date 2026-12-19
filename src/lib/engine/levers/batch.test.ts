@@ -94,6 +94,13 @@ describe("applyBatch", () => {
     expect(before - after).toBeCloseTo(0.1815, 9);
   });
 
+  it("shows the deferrable share as a clean percentage", () => {
+    const { step } = run(line("claude-sonnet-5-5", { deferrableShare: 0.29 }), [
+      slice("claude-sonnet-5-5"),
+    ]);
+    expect(step.reason).toContain("the 29% of requests");
+  });
+
   it("no batch (DeepSeek)", () => {
     const before = [slice("deepseek-v4-pro")];
     const { step } = run(line("deepseek-v4-pro"), before);

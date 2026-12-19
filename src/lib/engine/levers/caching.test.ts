@@ -82,6 +82,13 @@ describe("applyCaching", () => {
     expect(slicesCost(allCached, carbon, ctx)).toBeGreaterThan(before);
   });
 
+  it("shows the prefix share as a clean percentage", () => {
+    const l: WorkloadLine = { ...line("claude-sonnet-5-5"), repeatedPrefixShare: 0.07 };
+    const { step } = run(l);
+    expect(step.reason).toContain("repeated 7% of each prompt");
+    expect(step.reason).toContain("90% of requests");
+  });
+
   it("discount (Groq)", () => {
     const { step, before, after } = run(line("openai/gpt-oss-120b"));
     expect(step.applied).toBe(true);

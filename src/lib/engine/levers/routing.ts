@@ -6,7 +6,12 @@
  */
 
 import { ROUTING_EASY_SHARE } from "@/lib/engine/assumptions";
-import { findModel, formatUsd, slicesCost } from "@/lib/engine/prices";
+import {
+  findModel,
+  formatPercent,
+  formatUsd,
+  slicesCost,
+} from "@/lib/engine/prices";
 import type {
   EngineContext,
   LeverStep,
@@ -39,7 +44,7 @@ export function applyRouting(
     };
   }
 
-  const easyPercent = `${ROUTING_EASY_SHARE * 100}%`;
+  const easyPercent = formatPercent(ROUTING_EASY_SHARE);
   const next: Slice[] = [];
   const notes: string[] = [];
   const routedTo: string[] = [];

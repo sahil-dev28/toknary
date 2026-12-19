@@ -6,6 +6,7 @@
 import { CACHE_HIT_RATE } from "@/lib/engine/assumptions";
 import {
   findModel,
+  formatPercent,
   formatUsd,
   priceSetFor,
   slicesCost,
@@ -65,6 +66,6 @@ export function applyCaching(
   return {
     slices: current,
     applied: true,
-    reason: `Caching the repeated ${line.repeatedPrefixShare * 100}% of each prompt on ${cachedNames.join(" and ")} saves ${formatUsd(saving)}/month, assuming ${CACHE_HIT_RATE * 100}% of requests hit the cache.`,
+    reason: `Caching the repeated ${formatPercent(line.repeatedPrefixShare)} of each prompt on ${cachedNames.join(" and ")} saves ${formatUsd(saving)}/month, assuming ${formatPercent(CACHE_HIT_RATE)} of requests hit the cache.`,
   };
 }

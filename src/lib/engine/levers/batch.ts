@@ -8,6 +8,7 @@
 
 import {
   findModel,
+  formatPercent,
   formatUsd,
   priceSetFor,
   slicesCost,
@@ -86,6 +87,6 @@ export function applyBatch(
   return {
     slices: current,
     applied: true,
-    reason: `Sending the ${line.deferrableShare * 100}% of requests that can wait 24 hours to the batch API on ${[...new Set(batchedNames)].join(" and ")} saves ${formatUsd(saving)}/month.`,
+    reason: `Sending the ${formatPercent(line.deferrableShare)} of requests that can wait 24 hours to the batch API on ${[...new Set(batchedNames)].join(" and ")} saves ${formatUsd(saving)}/month.`,
   };
 }

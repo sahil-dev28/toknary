@@ -8,13 +8,13 @@ import {
   COMMITTED_DISCOUNT,
   COMMITTED_MIN_MONTHLY,
 } from "@/lib/engine/assumptions";
-import { formatUsd } from "@/lib/engine/prices";
+import { formatPercent, formatUsd } from "@/lib/engine/prices";
 import type { CommittedResult } from "@/lib/engine/types";
 
 const MONTHS_PER_YEAR = 12;
 
 export function committedCapacity(remainingMonthly: number): CommittedResult {
-  const percent = `${COMMITTED_DISCOUNT * 100}%`;
+  const percent = formatPercent(COMMITTED_DISCOUNT);
   const minimum = formatUsd(COMMITTED_MIN_MONTHLY);
 
   if (remainingMonthly < COMMITTED_MIN_MONTHLY) {

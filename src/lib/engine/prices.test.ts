@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { currentMonthlyCost, formatUsd } from "@/lib/engine/prices";
+import {
+  currentMonthlyCost,
+  formatPercent,
+  formatUsd,
+} from "@/lib/engine/prices";
 import type { EngineContext, WorkloadLine } from "@/lib/engine/types";
 import { MODELS, type ModelId, type ProviderId } from "@/lib/pricing/models";
 
@@ -50,6 +54,15 @@ describe("currentMonthlyCost", () => {
 
     const haiku = line("anthropic", "claude-haiku-5-5", 1, 100_001, 0);
     expect(currentMonthlyCost(haiku, ctx)).toBeCloseTo(0.0500005, 12);
+  });
+});
+
+describe("formatPercent", () => {
+  it("rounds away floating-point noise", () => {
+    expect(formatPercent(0.07)).toBe("7%");
+    expect(formatPercent(0.29)).toBe("29%");
+    expect(formatPercent(0.575)).toBe("57.5%");
+    expect(formatPercent(1)).toBe("100%");
   });
 });
 

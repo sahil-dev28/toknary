@@ -177,6 +177,14 @@ export function currentMonthlyCost(
   return slicesCost([currentSlice(line)], line, ctx);
 }
 
+/** A 0–1 share as a percentage for people to read, e.g. 0.07 → "7%". */
+export function formatPercent(share: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(share);
+}
+
 /** Money for people to read: whole dollars, or cents under $10. */
 export function formatUsd(amount: number): string {
   const digits = Math.abs(amount) < 10 ? 2 : 0;
