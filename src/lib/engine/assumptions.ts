@@ -42,6 +42,9 @@ export const COMMITTED_MIN_MONTHLY = 1000;
  */
 export const MIN_WORTHWHILE_SAVINGS = 50;
 
+/** A lever saving less than this per month (one cent) counts as not applied. */
+export const MIN_LEVER_SAVING = 0.01;
+
 /** The same assumptions as plain sentences, for the results page. */
 export const ASSUMPTION_NOTES: readonly string[] = [
   "Current cost uses list prices and assumes you don't use prompt caching or batch today.",

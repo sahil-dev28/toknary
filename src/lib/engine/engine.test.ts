@@ -4,7 +4,11 @@ import { ASSUMPTION_NOTES } from "@/lib/engine/assumptions";
 import { analyse } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 import { MODELS, type ModelId } from "@/lib/pricing/models";
-import type { QualityRequirement, TaskType } from "@/lib/tiers/tiers";
+import type {
+  KnownModel,
+  QualityRequirement,
+  TaskType,
+} from "@/lib/tiers/tiers";
 
 const asOf = "2026-12-18";
 
@@ -181,5 +185,72 @@ describe("analyse", () => {
       expect(Number.isNaN(lever.monthlySaving)).toBe(false);
     }
     expect(zero.verdict).toBe("already-efficient");
+  });
+
+  it("is honest when the current model is deprecated and cheapest", () => {
+    const models: KnownModel[] = MODELS.map((model) =>
+      model.id === "claude-haiku-5-5"
+        ? {
+            ...model,
+            deprecated: {
+              sourceUrl: "https://example.com/deprecations",
+              checkedAt: "2026-12-18",
+            },
+          }
+        : model,
+    );
+    const haiku = line("claude-haiku-5-5", "code-generation", "good-enough", {
+      repeatedPrefixShare: 0.5,
+      deferrableShare: 0.4,
+    });
+    const [result] = analyse([haiku], { asOf, models }).lines;
+    const [downgrade, , caching, batch] = result.levers;
+    expect(downgrade.applied).toBe(false);
+    expect(downgrade.monthlySaving).toBe(0);
+    expect(downgrade.reason).toBe(
+      "Claude Haiku 5.5 is deprecated. The cheapest allowed replacement for code generation is GPT-6.1 Terra, which costs $4.05/month more at list price.",
+    );
+    expect(caching.applied).toBe(true);
+    expect(caching.monthlySaving).toBeCloseTo(0.0785, 9);
+    expect(batch.applied).toBe(true);
+    expect(batch.monthlySaving).toBeGreaterThan(0);
+    expect(result.slices.every((s) => s.model === "claude-haiku-5-5")).toBe(
+      true,
+    );
+  });
+
+  it("gives one reason and skips the levers when there is no traffic", () => {
+    const [result] = analyse(
+      [
+        {
+          ...fableCode,
+          requestsPerMonth: 0,
+          repeatedPrefixShare: 0.5,
+          deferrableShare: 0.5,
+        },
+      ],
+      { asOf },
+    ).lines;
+    expect(result.levers).toHaveLength(4);
+    for (const lever of result.levers) {
+      expect(lever.applied).toBe(false);
+      expect(lever.monthlySaving).toBe(0);
+      expect(lever.reason).toBe("No traffic, so there is nothing to save.");
+    }
+    expect(result.downgradeOptions).toEqual([]);
+  });
+
+  it("doesn't apply a lever that saves less than a cent", () => {
+    const tiny = line("claude-haiku-5-5", "code-generation", "good-enough", {
+      requestsPerMonth: 10,
+      repeatedPrefixShare: 0.5,
+    });
+    const [result] = analyse([tiny], { asOf }).lines;
+    const caching = result.levers[2];
+    expect(caching.applied).toBe(false);
+    expect(caching.monthlySaving).toBe(0);
+    expect(caching.reason).toBe("Saves less than a cent a month.");
+    expect(result.slices.some((s) => s.cached)).toBe(false);
+    expect(result.optimisedMonthly).toBe(result.currentMonthly);
   });
 });

@@ -9,6 +9,7 @@
 
 import {
   ASSUMPTION_NOTES,
+  MIN_LEVER_SAVING,
   MIN_WORTHWHILE_SAVINGS,
 } from "@/lib/engine/assumptions";
 import { applyBatch } from "@/lib/engine/levers/batch";
@@ -87,12 +88,39 @@ function analyseLine(line: WorkloadLine, ctx: EngineContext): LineResult {
   const start = [currentSlice(line)];
   const currentMonthly = slicesCost(start, line, ctx);
 
+  if (line.requestsPerMonth === 0) {
+    const ids: LeverId[] = ["downgrade", ...SELF_SERVE_LEVERS.map(([id]) => id)];
+    return {
+      line,
+      currentMonthly,
+      optimisedMonthly: currentMonthly,
+      levers: ids.map((lever) => ({
+        lever,
+        applied: false,
+        monthlySaving: 0,
+        reason: "No traffic, so there is nothing to save.",
+      })),
+      downgradeOptions: [],
+      slices: start,
+    };
+  }
+
   const levers: LeverResult[] = [];
   let slices: readonly Slice[] = start;
   let cost = currentMonthly;
 
   const record = (lever: LeverId, step: LeverStep) => {
     const after = slicesCost(step.slices, line, ctx);
+    if (step.applied && cost - after < MIN_LEVER_SAVING) {
+      // Not worth a change: keep the slices the previous lever left.
+      levers.push({
+        lever,
+        applied: false,
+        monthlySaving: 0,
+        reason: "Saves less than a cent a month.",
+      });
+      return;
+    }
     levers.push({
       lever,
       applied: step.applied,

@@ -58,6 +58,7 @@ The cost engine (`src/lib/engine/`) is plain TypeScript: no AI, and it never rea
 | `COMMITTED_DISCOUNT` | 0.2 | Meterline committed capacity: an assumed 20% off what's left after the other levers. An assumption, not a quote, and shown separately. |
 | `COMMITTED_MIN_MONTHLY` | 1000 | Committed capacity is only offered at $1,000+/month left, because real commitments need volume. |
 | `MIN_WORTHWHILE_SAVINGS` | 50 | Under $50/month of savings (self-serve levers only), the report says the setup is already efficient. |
+| `MIN_LEVER_SAVING` | 0.01 | A lever that saves less than a cent a month counts as not applied. |
 
 Other simplifications:
 

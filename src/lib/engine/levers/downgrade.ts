@@ -5,6 +5,7 @@
  * and batch don't influence the pick.
  */
 
+import { MIN_LEVER_SAVING } from "@/lib/engine/assumptions";
 import { currentSlice, findModel, formatUsd, slicesCost } from "@/lib/engine/prices";
 import type {
   DowngradeOption,
@@ -104,6 +105,27 @@ export function applyDowngrade(
     });
 
   const cheapest = candidates[0];
+  if (
+    current.deprecated !== undefined &&
+    (!cheapest || currentCost - cheapest.cost < MIN_LEVER_SAVING)
+  ) {
+    // Switching wouldn't save money, so we don't apply it, but we say so.
+    let replacement = `No replacement is allowed for ${task} at this quality level.`;
+    if (cheapest) {
+      const extra = cheapest.cost - currentCost;
+      const price =
+        extra < MIN_LEVER_SAVING
+          ? "costs about the same"
+          : `costs ${formatUsd(extra)}/month more`;
+      replacement = `The cheapest allowed replacement for ${task} is ${cheapest.model.displayName}, which ${price} at list price.`;
+    }
+    return {
+      slices,
+      applied: false,
+      reason: `${current.displayName} is deprecated. ${replacement}`,
+      options,
+    };
+  }
   if (!cheapest || cheapest.cost >= currentCost) {
     const isBelow = !ALLOWED_TIERS[line.requirement].includes(currentTier);
     const reason = !cheapest
