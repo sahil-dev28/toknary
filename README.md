@@ -68,6 +68,17 @@ Other simplifications:
 - **Downgrade** compares models on list price for the line's token mix only. Caching and batch don't influence which model is picked, so in rare cases a pricier model with better caching could be cheaper overall.
 - **Batch and caching** are combined only where the provider says they stack. [Anthropic does](https://platform.claude.com/docs/en/build-with-claude/batch-processing), so its batched cache reads and writes also get the batch discount. Anthropic calls cache hits in a batch "best-effort", typically 30% to 98%, so our flat 90% is on the optimistic side there. Groq says they don't stack, so the engine keeps whichever is cheaper. For the others, cached tokens keep their cache price, which may understate savings.
 
+### Plain-English intake and privacy
+
+The "describe it in your own words" box sends your text to Google's Gemini API, which turns it into form values. Please don't type secrets or personal details into it. The calculator itself runs in your browser and works without the AI.
+
+This demo uses Gemini's **free tier**:
+
+- Google may use the text and the answers to improve its products and models, and people may review them ([terms](https://ai.google.dev/gemini-api/terms)).
+- The free tier isn't meant for every region: Google's terms require the paid tier for apps offered to users in places such as the EU and the UK.
+
+A production version would use a paid key, where Google's terms say your text isn't used to improve its products.
+
 ## License
 
 See [LICENSE](./LICENSE).

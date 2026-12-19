@@ -60,7 +60,32 @@ const INVALID: IntakeOutput = { ok: false, reason: "invalid" };
 /** As a person would type it: 40000 becomes "40,000". */
 const asTyped = (value: number) => value.toLocaleString("en-US");
 
-function toIntakeWorkload({ note, ...fields }: AiWorkload): IntakeWorkload {
+const MULTIPLIERS: Readonly<Record<string, number>> = {
+  k: 1_000,
+  thousand: 1_000,
+  m: 1_000_000,
+  million: 1_000_000,
+};
+
+/** Every number written in the text: "40k", "1.5 million" and "200,000" count. */
+function numbersIn(text: string): Set<number> {
+  const matches = text.matchAll(
+    /(\d[\d,]*(?:\.\d+)?)\s*(k|m|thousand|million)?\b/gi,
+  );
+  return new Set(
+    Array.from(matches, ([, digits, unit]) =>
+      Math.round(
+        Number(digits.replaceAll(",", "")) *
+          (unit ? MULTIPLIERS[unit.toLowerCase()] : 1),
+      ),
+    ),
+  );
+}
+
+function toIntakeWorkload(
+  { note, ...fields }: AiWorkload,
+  writtenNumbers: ReadonlySet<number>,
+): IntakeWorkload {
   return {
     values: {
       model: fields.model.value,
@@ -72,9 +97,14 @@ function toIntakeWorkload({ note, ...fields }: AiWorkload): IntakeWorkload {
       repeatedPrefixPercent: asTyped(fields.repeatedPrefixPercent.value),
       deferrablePercent: asTyped(fields.deferrablePercent.value),
     },
-    guessed: (Object.keys(fields) as (keyof typeof fields)[]).filter(
-      (field) => fields[field].source === "guessed",
-    ),
+    // The AI sometimes calls its own math "stated", so numbers are checked.
+    guessed: (Object.keys(fields) as (keyof typeof fields)[]).filter((field) => {
+      const { value, source } = fields[field];
+      return (
+        source === "guessed" ||
+        (typeof value === "number" && !writtenNumbers.has(value))
+      );
+    }),
     note: note.trim().slice(0, MAX_NOTE_LENGTH),
   };
 }
@@ -87,11 +117,18 @@ function parseJson(text: string): unknown {
   }
 }
 
-export function parseIntakeOutput(text: string): IntakeOutput {
-  const result = intakeOutputSchema.safeParse(parseJson(text));
+/** `description` is what the user wrote, `answer` what the AI made of it. */
+export function parseIntakeOutput(
+  answer: string,
+  description: string,
+): IntakeOutput {
+  const result = intakeOutputSchema.safeParse(parseJson(answer));
   if (!result.success) return INVALID;
 
-  const workloads = result.data.workloads.map(toIntakeWorkload);
+  const writtenNumbers = numbersIn(description);
+  const workloads = result.data.workloads.map((workload) =>
+    toIntakeWorkload(workload, writtenNumbers),
+  );
   if (workloads.length === 0) return { ok: false, reason: "nothing-found" };
   if (workloads.length > MAX_WORKLOADS) return INVALID;
 
