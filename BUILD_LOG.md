@@ -37,3 +37,15 @@ _Written the next morning (2026-12-19)._
 **Stuck on:** A flat 20% committed discount meant almost nobody could be "already efficient", which clashed with the brief's honesty rule. Fixed it by applying it only above $1,000/month and judging efficiency on the self-serve levers.
 
 **Tomorrow:** Input form, results page and the AI intake.
+
+## Day 4 — 2026-12-19
+
+**Hours worked:** 9
+
+**Shipped today:** Engine review fixes (honest reasons for deprecated models, no traffic and tiny savings; clean percentages; `asOf` validation) and stacking Anthropic's cache and batch discounts after confirming it in their docs. The full calculator UI: workload form with saved state, results with big numbers and a lever chart, per-line breakdown with the top 3 model options, Meterline and "already efficient" boxes, and honest small-savings wording. Priced everything at announced prices (Gemini 3.8 Flash doubles on 1 January; Gemini 4 Carbon cache writes change on 12 January). The AI intake: output validator, route with limits and one retry on 503, "Guessed" badges, the text box, and a region gate for the EU/EEA, UK and Switzerland. Models we don't have prices for, like Llama, are mapped to a similar one with a note that says so. Also wrote PROMPTS.md, TESTS.md and the intake part of ARCHITECTURE.md. 208 tests pass.
+
+**Learned:** The example recommended Gemini 3.8 Flash at a price that lasts 12 days, so current and recommended setups are now both priced at announced prices. A written rule in the prompt didn't stop the AI reading "whatever's cheapest" as the user's current model, but a concrete example did. The AI also once called its own math "stated", so code now marks any number the user didn't write as guessed. Gemini's free tier can't serve EU/UK users, so the AI is gated by country and the manual form still works there.
+
+**Stuck on:** The `.env.local` file was saved in the wrong folder, which delayed the real API test. Anthropic's API has no free tier, so I switched the intake to Gemini's free tier to keep the demo at $0. Gemini answered "high demand" (503) in 6 of the first 27 real calls, which is why there is a retry.
+
+**Tomorrow:** Backend: Upstash rate limit, enforced $5/day cap, Supabase for reports and leads, Resend email, the price-drop signup, and the shareable URL with an OG image. One or two prompt-injection checks against the real model. Customer conversations, GTM, unit economics, metrics and landing copy.
