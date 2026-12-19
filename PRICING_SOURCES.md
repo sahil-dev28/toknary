@@ -66,7 +66,8 @@ Notes:
 - Prices are the Paid tier, Standard. Batch is described as "Batch API (50% cost reduction)".
 - Output prices include thinking tokens.
 - Gemini caching is billed as cached-token reads plus hourly storage, not as a separate write price.
-- Starting 2027-01-12, cache writes on all Gemini 4 models cost 1.25x the base input rate (not yet modeled).
+- Starting 2027-01-12, cache writes on all Gemini 4 models cost 1.25x the base input rate, so $5.00 per 1M tokens for gemini-4-carbon, with a 5-minute cache lifetime. Reads stay at $0.20 — https://aistudio.google.com/docs/pricing and https://aistudio.google.com/docs/caching — checked 2026-12-19
+- Batch requests on Gemini 4 keep free cache writes "for now", and the Batch table lists cached input at $0.10 for gemini-4-carbon (not modeled: we charge batched requests the standard cache prices) — same pages, checked 2026-12-19
 - Tiers: gemini-4-carbon = flagship, gemini-3.8-flash = mid, gemini-3.5-flash-lite = small.
 - Artificial Analysis lists Gemini 3.8 Flash as deprecated, but Google's deprecations page (https://aistudio.google.com/docs/deprecations, checked 2026-12-17) shows it as stable with no shutdown date, so it is not flagged.
 

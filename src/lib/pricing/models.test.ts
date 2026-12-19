@@ -178,4 +178,24 @@ describe("model pricing data", () => {
     expect(flash?.prices[1]?.input).toBe(1.5);
     expect(flash?.prices[1]?.output).toBe(7.5);
   });
+
+  it("stores the Gemini 4 Carbon cache-write price from 2027-01-12", () => {
+    const carbon = models.find((model) => model.id === "gemini-4-carbon");
+    if (!carbon) throw new Error("Gemini 4 Carbon is missing");
+    expect(carbon.prices).toHaveLength(2);
+    const [now, later] = carbon.prices;
+    expect(now.cache).toEqual({ kind: "read", read: 0.2 });
+    expect(later.effectiveFrom).toBe("2027-01-12");
+    expect(later.cache).toEqual({
+      kind: "write-read",
+      writes: [{ ttl: "5m", price: now.input * 1.25 }],
+      read: 0.2,
+    });
+    // Only cache writes change.
+    expect([later.input, later.output, later.batch]).toEqual([
+      now.input,
+      now.output,
+      now.batch,
+    ]);
+  });
 });

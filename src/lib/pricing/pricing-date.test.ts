@@ -30,12 +30,12 @@ function withPeriods(
 }
 
 describe("pricingDate", () => {
-  it("uses the Gemini 3.8 Flash change announced for 1 January 2027", () => {
-    expect(pricingDate("2026-12-19")).toBe("2027-01-01");
+  it("uses the last change announced: Gemini 4 Carbon on 12 January 2027", () => {
+    expect(pricingDate("2026-12-19")).toBe("2027-01-12");
   });
 
   it("uses today once every announced change is in effect", () => {
-    expect(pricingDate("2027-01-01")).toBe("2027-01-01");
+    expect(pricingDate("2027-01-12")).toBe("2027-01-12");
     expect(pricingDate("2027-03-10")).toBe("2027-03-10");
   });
 
@@ -67,7 +67,7 @@ describe("pricingDate", () => {
       deferrableShare: 0.2,
     };
     const before = analyse([line], { asOf: pricingDate("2026-12-19") });
-    const after = analyse([line], { asOf: pricingDate("2027-01-01") });
+    const after = analyse([line], { asOf: pricingDate("2027-01-12") });
     expect(before).toEqual(after);
     expect(before.lines[0].slices[0].model).toBe("gpt-6.1-terra");
   });
@@ -76,14 +76,17 @@ describe("pricingDate", () => {
 describe("announcedChanges", () => {
   it("says which model changes, when and how", () => {
     const changes = announcedChanges("2026-12-19");
-    expect(changes.map((change) => change.model)).toEqual(["gemini-3.8-flash"]);
+    expect(changes.map((change) => [change.model, change.kind])).toEqual([
+      ["gemini-4-carbon", "cache"],
+      ["gemini-3.8-flash", "doubles"],
+    ]);
     expect(describeChanges(changes)).toBe(
-      "Prices include announced changes: Gemini 3.8 Flash doubles on 1 January 2027.",
+      "Prices include announced changes: Gemini 3.8 Flash doubles on 1 January 2027; Gemini 4 Carbon's cache prices change on 12 January 2027.",
     );
   });
 
-  it("is empty once the change is in effect", () => {
-    expect(announcedChanges("2027-01-01")).toEqual([]);
+  it("is empty once every change is in effect", () => {
+    expect(announcedChanges("2027-01-12")).toEqual([]);
   });
 
   it("describes changes that aren't a doubling, and several at once", () => {

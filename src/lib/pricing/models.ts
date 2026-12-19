@@ -427,13 +427,24 @@ export const MODELS = [
         cache: { kind: "read", read: 0.2 },
         batch: { kind: "prices", input: 2, output: 10 },
       },
+      {
+        effectiveFrom: "2027-01-12",
+        input: 4,
+        output: 20,
+        cache: {
+          kind: "write-read",
+          writes: [{ ttl: "5m", price: 5 }],
+          read: 0.2,
+        },
+        batch: { kind: "prices", input: 2, output: 10 },
+      },
     ],
     sourceUrl: GOOGLE_URL,
     checkedAt: CHECKED_AT,
     notes: [
       "Implicit caching only; no storage price listed.",
       "Output price includes thinking tokens.",
-      "From 2027-01-12, cache writes on Gemini 4 models cost 1.25x base input (not modeled yet).",
+      "From 2027-01-12, cache writes on Gemini 4 models cost 1.25x base input.",
     ],
   },
   {

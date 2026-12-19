@@ -134,7 +134,10 @@ function Assumptions({
   readonly priceChanges: readonly PriceChange[];
 }) {
   const usesChangingModel = report.lines.some(({ line }) =>
-    priceChanges.some((change) => change.model === line.model),
+    priceChanges.some(
+      // Current spend assumes no caching, so cache prices don't affect it.
+      (change) => change.model === line.model && change.kind !== "cache",
+    ),
   );
   const [currentCostNote, ...otherNotes] = report.assumptions.notes;
   return (

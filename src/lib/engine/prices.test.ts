@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   currentMonthlyCost,
+  slicesCost,
   formatPercent,
   formatUsd,
 } from "@/lib/engine/prices";
@@ -49,6 +50,23 @@ describe("currentMonthlyCost", () => {
     expect(
       currentMonthlyCost(flash, { ...ctx, asOf: "2027-01-01" }),
     ).toBeCloseTo(9, 9);
+  });
+
+  it("charges Gemini 4 Carbon cache writes from 12 January 2027", () => {
+    const carbon: WorkloadLine = {
+      ...line("google", "gemini-4-carbon", 1000, 2000, 0),
+      repeatedPrefixShare: 0.5,
+    };
+    const cached = (asOf: string) =>
+      slicesCost(
+        [{ model: carbon.model, requests: 1000, cached: true, batched: false }],
+        carbon,
+        { ...ctx, asOf },
+      );
+    // $4 uncached + prefix: 90% reads at $0.20, 10% misses at $4, then $5.
+    expect(cached("2027-01-11")).toBeCloseTo(4.58, 9);
+    expect(cached("2027-01-12")).toBeCloseTo(4.68, 9);
+    expect(currentMonthlyCost(carbon, { ...ctx, asOf: "2027-01-12" })).toBe(8);
   });
 
   it("applies long-context prices above the threshold only", () => {
