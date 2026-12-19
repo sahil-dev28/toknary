@@ -12,9 +12,7 @@ import type { WorkloadLine } from "@/lib/engine";
 import { MODELS } from "@/lib/pricing/models";
 import { QUALITY_REQUIREMENTS, TASK_TYPES } from "@/lib/tiers/tiers";
 
-/** What a saved line must look like. Numbers may still be invalid text. */
-export const formLineSchema = z.object({
-  id: z.string().min(1),
+const formValuesSchema = z.object({
   model: z.enum(MODELS.map((model) => model.id)),
   requestsPerMonth: z.string(),
   avgInputTokens: z.string(),
@@ -27,8 +25,18 @@ export const formLineSchema = z.object({
   deferrablePercent: z.string(),
 });
 
+/** What a saved line must look like. Numbers may still be invalid text. */
+export const formLineSchema = formValuesSchema.extend({
+  id: z.string().min(1),
+  /** Values the AI inferred and the user hasn't edited yet. */
+  guessed: z.array(formValuesSchema.keyof()).readonly().optional(),
+  /** How the AI read the description, in one or two sentences. */
+  note: z.string().optional(),
+});
+
+export type FormValues = z.infer<typeof formValuesSchema>;
 export type FormLine = z.infer<typeof formLineSchema>;
-export type FormField = Exclude<keyof FormLine, "id">;
+export type FormField = keyof FormValues;
 export type LineErrors = Partial<Record<FormField, string>>;
 
 export type ParsedWorkload =
@@ -113,7 +121,7 @@ export function parseWorkload(lines: readonly FormLine[]): ParsedWorkload {
     : { ok: true, lines: parsed };
 }
 
-const EXAMPLE: Omit<FormLine, "id"> = {
+const EXAMPLE: FormValues = {
   model: "claude-sonnet-5-5",
   requestsPerMonth: "10,000",
   avgInputTokens: "2,000",
@@ -131,9 +139,29 @@ export function exampleLine(): FormLine {
 
 /** True until the visitor changes something, so the card can say "example". */
 export function isExampleLine(line: FormLine): boolean {
-  return (Object.keys(EXAMPLE) as FormField[]).every(
-    (field) => line[field] === EXAMPLE[field],
+  return (
+    !line.guessed &&
+    (Object.keys(EXAMPLE) as FormField[]).every(
+      (field) => line[field] === EXAMPLE[field],
+    )
   );
+}
+
+/**
+ * Sets a field. An edited value is the user's own, so it is no longer guessed,
+ * and once nothing is guessed the note has nothing left to explain.
+ */
+export function editLine(
+  { guessed, note, ...line }: FormLine,
+  field: FormField,
+  value: string,
+): FormLine {
+  const stillGuessed = guessed?.filter((other) => other !== field) ?? [];
+  return {
+    ...line,
+    [field]: value,
+    ...(stillGuessed.length > 0 && { guessed: stillGuessed, note }),
+  };
 }
 
 /** A plain starting line with an id none of `existing` uses. */

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { WorkloadLine } from "@/lib/engine";
 import {
   createLine,
+  editLine,
   parseWorkload,
   type FormField,
   type FormLine,
@@ -45,7 +46,9 @@ export function WorkloadForm({
 
   function changeField(id: string, field: FormField, value: string) {
     update(
-      lines.map((line) => (line.id === id ? { ...line, [field]: value } : line)),
+      lines.map((line) =>
+        line.id === id ? editLine(line, field, value) : line,
+      ),
     );
     if (errors[id]?.[field]) {
       const rest = { ...errors[id] };

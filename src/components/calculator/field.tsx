@@ -11,12 +11,20 @@ interface FieldProps {
   readonly label: string;
   readonly help: string;
   readonly error?: string;
+  /** The AI inferred this value, so it needs a look. */
+  readonly guessed?: boolean;
   readonly className?: string;
 }
 
 /** Ids of the texts a screen reader should read after the label. */
-function describedBy({ id, error }: Pick<FieldProps, "id" | "error">) {
-  return error ? `${id}-error ${id}-help` : `${id}-help`;
+function describedBy({
+  id,
+  error,
+  guessed,
+}: Pick<FieldProps, "id" | "error" | "guessed">) {
+  return [guessed && `${id}-guessed`, error && `${id}-error`, `${id}-help`]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function Field({
@@ -24,14 +32,25 @@ function Field({
   label,
   help,
   error,
+  guessed,
   className,
   children,
 }: FieldProps & { readonly children: ReactNode }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+        {guessed && (
+          <span
+            id={`${id}-guessed`}
+            className="shrink-0 rounded-full bg-amber-100 px-2 text-xs leading-5 font-medium text-amber-900"
+          >
+            Guessed
+          </span>
+        )}
+      </div>
       {children}
       {error && (
         <p id={`${id}-error`} className="text-sm font-medium text-destructive">

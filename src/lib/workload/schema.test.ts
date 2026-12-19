@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { analyse, type WorkloadLine } from "@/lib/engine";
 import {
   createLine,
+  editLine,
   exampleLine,
   isExampleLine,
   parseWorkload,
@@ -133,5 +134,43 @@ describe("form lines", () => {
     expect(isExampleLine(exampleLine())).toBe(true);
     expect(isExampleLine({ ...exampleLine(), id: "line-7" })).toBe(true);
     expect(isExampleLine({ ...exampleLine(), avgInputTokens: "1" })).toBe(false);
+  });
+});
+
+describe("guessed values", () => {
+  const guessedLine: FormLine = {
+    ...exampleLine(),
+    guessed: ["model", "avgInputTokens"],
+    note: "GPT-4-class read as GPT-6.2 Sol.",
+  };
+
+  it("stop being guessed once the user edits them", () => {
+    const edited = editLine(guessedLine, "avgInputTokens", "3,000");
+    expect(edited.avgInputTokens).toBe("3,000");
+    expect(edited.guessed).toEqual(["model"]);
+    expect(edited.note).toBe(guessedLine.note);
+  });
+
+  it("take the note with them when the last one is edited", () => {
+    const edited = editLine(
+      editLine(guessedLine, "avgInputTokens", "3,000"),
+      "model",
+      "gpt-6-luna",
+    );
+    expect(edited.guessed).toBeUndefined();
+    expect(edited.note).toBeUndefined();
+  });
+
+  it("stay as they are when a stated value is edited", () => {
+    const edited = editLine(guessedLine, "requestsPerMonth", "5");
+    expect(edited.guessed).toEqual(guessedLine.guessed);
+  });
+
+  it("don't change the numbers sent to the engine", () => {
+    expect(parseWorkload([guessedLine])).toEqual(parseWorkload([exampleLine()]));
+  });
+
+  it("are never shown as the example", () => {
+    expect(isExampleLine(guessedLine)).toBe(false);
   });
 });

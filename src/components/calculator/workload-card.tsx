@@ -38,6 +38,7 @@ export function WorkloadCard({
     id: fieldId(line.id, field),
     value: line[field],
     error: errors[field],
+    guessed: line.guessed?.includes(field),
     onValueChange: (value: string) => onChange(field, value),
   });
 
@@ -66,6 +67,12 @@ export function WorkloadCard({
           </Button>
         )}
       </div>
+
+      {line.note && (
+        <p className="mb-5 rounded-lg bg-muted px-4 py-3 text-sm text-pretty break-words">
+          <span className="font-medium">How we read this:</span> {line.note}
+        </p>
+      )}
 
       <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 md:grid-cols-6">
         <SelectField

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createLine, exampleLine } from "@/lib/workload/schema";
+import { createLine, exampleLine, type FormLine } from "@/lib/workload/schema";
 import {
   STORAGE_KEY,
   loadLines,
@@ -26,6 +26,15 @@ describe("saved form state", () => {
     expect(loadLines(() => storage)).toEqual(lines);
   });
 
+  it("remembers which values were guessed, and the note", () => {
+    const storage = memoryStorage();
+    const lines: FormLine[] = [
+      { ...exampleLine(), guessed: ["model"], note: "Read as GPT-6.2 Sol." },
+    ];
+    saveLines(lines, () => storage);
+    expect(loadLines(() => storage)).toEqual(lines);
+  });
+
   it("returns nothing when there is no usable saved state", () => {
     const line = exampleLine();
     for (const saved of [
@@ -38,6 +47,7 @@ describe("saved form state", () => {
       JSON.stringify([{ ...line, model: "gpt-2" }]),
       JSON.stringify([{ ...line, task: "poetry" }]),
       JSON.stringify([{ ...line, requestsPerMonth: 5 }]),
+      JSON.stringify([{ ...line, guessed: ["price"] }]),
       JSON.stringify([line, line]), // same id twice
     ]) {
       expect(loadLines(() => memoryStorage(saved)), saved).toBeNull();

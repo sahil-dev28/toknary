@@ -12,7 +12,7 @@ import {
   formLineSchema,
   parseWorkload,
   type FormField,
-  type FormLine,
+  type FormValues,
 } from "@/lib/workload/schema";
 
 export const MAX_WORKLOADS = 10;
@@ -44,8 +44,7 @@ export const intakeOutputSchema = z.object({
 type AiWorkload = z.infer<typeof intakeOutputSchema>["workloads"][number];
 
 export interface IntakeWorkload {
-  /** A form line without its id; the form gives it one. */
-  readonly values: Omit<FormLine, "id">;
+  readonly values: FormValues;
   readonly guessed: readonly FormField[];
   /** One plain sentence about how the text was read. May be empty. */
   readonly note: string;
