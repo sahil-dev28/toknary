@@ -50,6 +50,6 @@ export const ASSUMPTION_NOTES: readonly string[] = [
   "Current cost uses list prices and assumes you don't use prompt caching or batch today.",
   `Routing assumes ${ROUTING_EASY_SHARE * 100}% of requests are easy enough for the provider's small model.`,
   `Caching assumes ${CACHE_HIT_RATE * 100}% of requests reuse a cached prefix; the rest pay to write it to the cache.`,
-  "Batch discounts apply to the tokens that aren't cached; cached tokens keep their cache price.",
+  "Batch and cache discounts are combined only where the provider says they stack (Anthropic); elsewhere cached tokens get no extra batch discount.",
   `Committed capacity is an assumed ${COMMITTED_DISCOUNT * 100}% discount, only offered when spend left is at least $${COMMITTED_MIN_MONTHLY.toLocaleString("en-US")}/month.`,
 ];

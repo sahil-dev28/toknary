@@ -104,10 +104,18 @@ function sliceCost(
 
   let prefixCost: number;
   if (slice.cached) {
-    // Cached tokens keep their cache price; batch discounts don't apply to them.
     const { hit, miss } = cacheRates(set.cache, set.input);
     prefixCost =
       prefixTokens * (CACHE_HIT_RATE * hit + (1 - CACHE_HIT_RATE) * miss);
+    // Cached tokens keep their cache price in a batch, unless the provider
+    // says the two discounts stack.
+    if (
+      slice.batched &&
+      set.batch.kind !== "none" &&
+      set.batch.stacksWithCacheDiscount === true
+    ) {
+      prefixCost *= inputRate / set.input;
+    }
   } else {
     prefixCost = prefixTokens * inputRate;
   }

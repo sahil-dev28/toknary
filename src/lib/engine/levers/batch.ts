@@ -1,9 +1,10 @@
 /**
  * Lever 4: move the requests that can wait 24h to the batch API.
  *
- * Batch prices apply to tokens that aren't cached; cached tokens keep their
- * cache price. Where the provider says batch doesn't stack with the cache
- * discount, batched requests lose caching, and we keep whichever is cheaper.
+ * Where the provider says batch stacks with the cache discount, both apply to
+ * cached tokens. Where it says they don't, batched requests lose caching, and
+ * we keep whichever is cheaper. Where it says nothing, cached tokens keep
+ * their cache price.
  */
 
 import {
@@ -47,7 +48,6 @@ export function applyBatch(
     }
     const dropsCache =
       slice.cached &&
-      batch.kind === "discount" &&
       batch.stacksWithCacheDiscount === false;
     const waiting = slice.requests * line.deferrableShare;
     const parts: Slice[] = [

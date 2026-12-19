@@ -54,7 +54,7 @@ describe("applyBatch", () => {
     expect(after).toBeCloseTo(7.2, 9);
   });
 
-  it("keeps the cache price on the cached prefix", () => {
+  it("stacks batch with caching on the cached prefix (Anthropic)", () => {
     const l = line("claude-sonnet-5-5", {
       avgOutputTokens: 0,
       repeatedPrefixShare: 0.5,
@@ -64,8 +64,31 @@ describe("applyBatch", () => {
     expect(step.applied).toBe(true);
     expect(step.slices.every((s) => s.batched && s.cached)).toBe(true);
     expect(before).toBeCloseTo(2.34, 9);
-    expect(after).toBeCloseTo(1.34, 9);
-    expect(before - after).toBeCloseTo(1, 9);
+    // Half of everything: cache reads, cache writes and the uncached rest.
+    expect(after).toBeCloseTo(1.17, 9);
+  });
+
+  it("stacks on long-context prices too (Anthropic)", () => {
+    const l = line("claude-haiku-5-5", {
+      avgInputTokens: 200_000,
+      repeatedPrefixShare: 0.5,
+      deferrableShare: 1,
+    });
+    const { before, after } = run(l, [slice("claude-haiku-5-5", true)]);
+    expect(after).toBeCloseTo(before / 2, 9);
+  });
+
+  it("keeps the cache price where stacking isn't confirmed (OpenAI)", () => {
+    const l = line("gpt-6.1-terra", {
+      avgOutputTokens: 0,
+      repeatedPrefixShare: 0.5,
+      deferrableShare: 1,
+    });
+    const { step, before, after } = run(l, [slice("gpt-6.1-terra", true)]);
+    expect(step.applied).toBe(true);
+    expect(step.slices.every((s) => s.batched && s.cached)).toBe(true);
+    expect(before).toBeCloseTo(1.17, 9);
+    expect(after).toBeCloseTo(0.67, 9);
   });
 
   it("discount (Mistral)", () => {

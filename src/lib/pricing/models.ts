@@ -50,6 +50,8 @@ export type BatchPricing =
       readonly kind: "prices";
       readonly input: UsdPerMTok;
       readonly output: UsdPerMTok;
+      /** Set when the provider says whether it combines with the cache discount. */
+      readonly stacksWithCacheDiscount?: boolean;
     }
   /** Provider gives only a percentage off, as a fraction (0.5 = 50% off). */
   | {
@@ -129,6 +131,11 @@ const OPENAI_NOTES = [
   "Short-context prices up to 272,000 input tokens; long-context prices apply to the entire request above that.",
   "Regional processing (data residency) adds 10%.",
 ] as const;
+
+/** Anthropic's pricing page: cache multipliers stack with the Batch API discount. */
+function anthropicBatch(input: UsdPerMTok, output: UsdPerMTok): BatchPricing {
+  return { kind: "prices", input, output, stacksWithCacheDiscount: true };
+}
 
 const MISTRAL_BATCH: BatchPricing = { kind: "discount", discount: 0.5 };
 const GROQ_CACHE: CachePricing = { kind: "discount", readDiscount: 0.5 };
@@ -311,7 +318,7 @@ export const MODELS = [
           ],
           read: 0.2,
         },
-        batch: { kind: "prices", input: 4, output: 20 },
+        batch: anthropicBatch(4, 20),
       },
     ],
     sourceUrl: ANTHROPIC_URL,
@@ -335,7 +342,7 @@ export const MODELS = [
           ],
           read: 0.2,
         },
-        batch: { kind: "prices", input: 2, output: 10 },
+        batch: anthropicBatch(2, 10),
       },
     ],
     sourceUrl: ANTHROPIC_URL,
@@ -359,7 +366,7 @@ export const MODELS = [
           ],
           read: 0.1,
         },
-        batch: { kind: "prices", input: 1, output: 5 },
+        batch: anthropicBatch(1, 5),
       },
     ],
     sourceUrl: ANTHROPIC_URL,
@@ -383,7 +390,7 @@ export const MODELS = [
           ],
           read: 0.01,
         },
-        batch: { kind: "prices", input: 0.05, output: 0.25 },
+        batch: anthropicBatch(0.05, 0.25),
         longContext: {
           aboveInputTokens: 100_000,
           input: 0.5,
@@ -396,7 +403,7 @@ export const MODELS = [
             ],
             read: 0.05,
           },
-          batch: { kind: "prices", input: 0.25, output: 1.25 },
+          batch: anthropicBatch(0.25, 1.25),
         },
       },
     ],

@@ -41,6 +41,7 @@ Notes:
 Notes:
 - Tiers: Fable 5.2 = flagship, Opus 5.5 = high, Sonnet 5.5 = mid, Haiku 5.5 = small.
 - Batch is a 50% discount on input and output ("The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens.").
+- Batch stacks with prompt caching ("Cache multipliers stack with other pricing modifiers, including the Batch API discount and data residency.") — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19. Cache hits inside a batch are "best-effort", typically 30% to 98% — https://platform.claude.com/docs/en/build-with-claude/batch-processing — checked 2026-12-19
 - Cache writes cost more than base input: 5-minute write = 1.25x base input, 1-hour write = 2x base input.
 - Cache read multipliers differ by model: 0.025x for Fable 5.2, 0.05x for Opus 5.5 and Sonnet 5.5, 0.1x for Haiku 5.5. Don't assume "cache read = 10% of input".
 - Haiku 5.5 is priced by prompt length. Prompts over 100,000 tokens (cache reads and writes count) pay input $0.50 / output $2.50, cache write $0.625 (5m) / $1 (1h), cache read $0.05, batch $0.25 / $1.25.

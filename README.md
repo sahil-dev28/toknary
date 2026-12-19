@@ -64,7 +64,7 @@ Other simplifications:
 
 - **Current cost** uses list prices and assumes no caching or batch today. The report carries a flag for this so the results page can say so.
 - **Downgrade** compares models on list price for the line's token mix only. Caching and batch don't influence which model is picked, so in rare cases a pricier model with better caching could be cheaper overall.
-- **Batch** discounts apply to tokens that aren't cached; cached tokens keep their cache price. Where a provider says batch doesn't stack with caching (Groq), the engine keeps whichever is cheaper.
+- **Batch and caching** are combined only where the provider says they stack. [Anthropic does](https://platform.claude.com/docs/en/build-with-claude/batch-processing), so its batched cache reads and writes also get the batch discount. Anthropic calls cache hits in a batch "best-effort", typically 30% to 98%, so our flat 90% is on the optimistic side there. Groq says they don't stack, so the engine keeps whichever is cheaper. For the others, cached tokens keep their cache price, which may understate savings.
 
 ## License
 
