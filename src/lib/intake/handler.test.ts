@@ -53,10 +53,13 @@ function setup(overrides: Partial<IntakeDeps> = {}) {
   return { deps, fetch, spend };
 }
 
-function post(body: unknown, ip = "1.2.3.4") {
+function post(body: unknown, ip = "1.2.3.4", country?: string) {
   return new Request("http://localhost/api/intake", {
     method: "POST",
-    headers: { "x-forwarded-for": ip },
+    headers: {
+      "x-forwarded-for": ip,
+      ...(country && { "x-vercel-ip-country": country }),
+    },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -120,6 +123,22 @@ describe("handleIntake", () => {
     const { deps, fetch } = setup();
     expect(await reasonFor(deps, body)).toEqual(failure(status, reason));
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(["DE", "NO", "CH", "GB"])("never calls the AI for a visitor in %s", async (country) => {
+    const { deps, fetch, spend } = setup();
+    const response = await handleIntake(post(REQUEST, "1.2.3.4", country), deps);
+
+    expect(response.status).toBe(451);
+    expect(await response.json()).toEqual({ ok: false, reason: "region" });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(spend.record).not.toHaveBeenCalled();
+  });
+
+  it("works in other countries, and when the country is unknown", async () => {
+    const { deps } = setup();
+    expect((await handleIntake(post(REQUEST, "1.2.3.4", "IN"), deps)).status).toBe(200);
+    expect((await handleIntake(post(REQUEST), deps)).status).toBe(200);
   });
 
   it("limits requests per IP and says when to retry", async () => {

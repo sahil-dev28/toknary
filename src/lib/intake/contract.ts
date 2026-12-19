@@ -9,6 +9,8 @@ export type IntakeFailure =
   | "too-long"
   /** No API key is set, so the AI is turned off. */
   | "off"
+  /** The visitor is somewhere Google's free tier may not be offered. */
+  | "region"
   | "rate-limited"
   | "spend-cap"
   | "timeout"

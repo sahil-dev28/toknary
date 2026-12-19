@@ -9,6 +9,7 @@ import {
 } from "@/lib/intake/contract";
 import { extractWorkloads } from "@/lib/intake/extract";
 import type { RateLimiter, SpendGuard } from "@/lib/intake/limits";
+import { needsPaidTier } from "@/lib/intake/region";
 
 export interface IntakeDeps {
   readonly apiKey: string | undefined;
@@ -25,6 +26,7 @@ const STATUS: Readonly<Record<IntakeFailure, number>> = {
   "bad-request": 400,
   "too-long": 413,
   off: 503,
+  region: 451,
   "rate-limited": 429,
   "spend-cap": 503,
   timeout: 504,
@@ -60,6 +62,10 @@ export async function handleIntake(
   const { text } = body.data;
   if (text.length > MAX_TEXT_LENGTH) return fail("too-long");
   if (!apiKey) return fail("off");
+  // Set by Vercel. Missing elsewhere, such as on localhost.
+  if (needsPaidTier(request.headers.get("x-vercel-ip-country"))) {
+    return fail("region");
+  }
 
   const limit = await limiter.check(clientIp(request));
   if (!limit.allowed) {

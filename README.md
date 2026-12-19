@@ -40,7 +40,7 @@ TODO: describe `dev`, `build`, `lint`, `typecheck` and `test`.
 
 TODO: 5 trade-offs and why.
 
-1. TODO
+1. **The AI intake is switched off in the EEA, Switzerland and the UK.** It runs on Gemini's free tier, and [Google's terms](https://aistudio.google.com/docs/terms) allow only the paid tier for users there. Turning it off for everyone would hide the feature, and a paid key would need billing for a demo. So the server checks the visitor's country (Vercel's `x-vercel-ip-country` header) before calling Gemini, and those visitors are pointed to the manual form. If the country is unknown, as on localhost, the AI stays on. The list is the EU and EEA countries [as listed by GOV.UK](https://www.gov.uk/eu-eea), Switzerland and the UK. It also includes seven EU territories with their own country codes (GF, GP, MQ, YT, RE, MF, AX), added conservatively from general knowledge, not from a checked source. The trade-off: location by IP address isn't exact, and a VPN gets around it. With a paid key, this check can be removed.
 2. TODO
 3. TODO
 4. TODO
@@ -74,8 +74,8 @@ The "describe it in your own words" box sends your text to Google's Gemini API, 
 
 This demo uses Gemini's **free tier**:
 
-- Google may use the text and the answers to improve its products and models, and people may review them ([terms](https://ai.google.dev/gemini-api/terms)).
-- The free tier isn't meant for every region: Google's terms require the paid tier for apps offered to users in places such as the EU and the UK.
+- Google may use the text and the answers to improve its products and models, and people may review them ([terms](https://aistudio.google.com/docs/terms)).
+- Google's terms require the paid tier for users in the European Economic Area, Switzerland and the UK, so the AI is switched off there: the server never sends their text to Google. The manual form works everywhere.
 
 A production version would use a paid key, where Google's terms say your text isn't used to improve its products.
 
