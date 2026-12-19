@@ -29,7 +29,7 @@ ${list(MODELS.map(({ id, displayName, provider, tier }) => [id, `${displayName},
 - It is "stated" only if the user named that exact model.
 - If the user names a model or class that is not in the list, pick the same provider's closest model by role: small or mini models map to the small tier, everyday models to the mid tier, and top models to the high tier. Do not pick a flagship unless the user says they use the provider's most expensive model, because that would overstate their bill.
 - "GPT-4-class" maps to gpt-6.2-sol.
-- For an open-weight model from a company that is not in the list, such as Llama or Qwen, pick an open-weight model on groq: openai/gpt-oss-120b for large ones, openai/gpt-oss-20b for small ones. The flagship rule does not apply to these. Note: "Llama 3.1 70B isn't in our price list; read as gpt-oss-120b on Groq, a similar open-weight model."
+- For an open-weight model from a company that is not in the list, such as Llama or Qwen, pick an open-weight model on groq: openai/gpt-oss-120b for large ones, openai/gpt-oss-20b for small ones. The flagship rule does not apply to these. Start the note with this full sentence, with the user's model in it: "Llama 3.1 70B isn't in our price list, so we read it as GPT OSS 120B on Groq, a similar open-weight model."
 - If a job has no model of its own, use the model the user gave for the other jobs. If no model is given anywhere, use claude-sonnet-5-5.
 
 requestsPerMonth: API calls per month.
