@@ -23,3 +23,17 @@
 **Stuck on:** Extraction has no benchmark that covers enough of our models, so I approved using the general Intelligence Index plus a documented judgment.
 
 **Tomorrow:** Write MODEL_TIERS.md and the typed tier data with tests, then build the cost engine.
+
+## Day 3 — 2026-12-18
+
+_Written the next morning (2026-12-19)._
+
+**Hours worked:** 5
+
+**Shipped today:** Wrote MODEL_TIERS.md and the typed tier data with tests (18 models across 6 task types). Built the cost engine in 8 commits: types and assumptions, pricing and current cost, the four self-serve levers (model downgrade, routing, prompt caching, batch), the committed capacity estimate, and the orchestrator that runs them in order. Then had a fresh AI reviewer go over all 8 commits. It found nothing critical, but 3 important and 5 minor issues, and I chose which ones to fix.
+
+**Learned:** Lever order matters. Caching after a downgrade must use the new model's cache prices; using the old model's would show $6.82 instead of $0.0785. Deciding caching per model after routing stops one model's storage fee from cancelling another's saving.
+
+**Stuck on:** A flat 20% committed discount meant almost nobody could be "already efficient", which clashed with the brief's honesty rule. Fixed it by applying it only above $1,000/month and judging efficiency on the self-serve levers.
+
+**Tomorrow:** Input form, results page and the AI intake.
