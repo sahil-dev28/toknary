@@ -35,14 +35,16 @@ Each call is then limited too: answers stop at 6,000 tokens, and there are at mo
 | Upper limit we count for one call | $0.018 |
 | Upper limit for one request, retry included | $0.036 |
 
-Every call is reported to the spend cap with its real token cost. If a call fails without a usage report, we count the $0.018 upper limit, so the total can be too high but not too low. At $5 a day that allows roughly 3,000 typical requests, or 277 calls that all fail.
+The cap is $5 a day (UTC). `LLM_DAILY_SPEND_CAP_USD` can lower it, but never raise it. Checking the total first and counting afterwards would let parallel requests slip past the cap together, so each call works like a hotel deposit:
 
-**Not enforced yet:**
+1. **Reserve:** before the call, $0.018 is added to today's total, but only if the total stays within the cap. This is one atomic Redis script, so no other request can get in between.
+2. **Settle:** after the call, the reservation is replaced by the real token cost. If there is no usage report, or settling fails, the full $0.018 stays counted. The total can be too high, but not too low.
 
-- The daily cap: `SpendGuard` is called for every request, but today's version allows everything and `LLM_DAILY_SPEND_CAP_USD` isn't read.
-- The rate limit is kept in memory, so each server instance counts on its own and the real limit can be higher.
+At $5 a day that allows roughly 3,000 typical requests, or 277 calls that all fail.
 
-Both sit behind small interfaces in `src/lib/intake/limits.ts`, so shared storage (Upstash) can replace them without changing the route.
+**When the cap is hit**, the page says the AI has reached its limit for today and points to the form. Everything else keeps working, and the AI is back at midnight UTC.
+
+**Where the counts live:** in Upstash Redis, shared by all server instances. If Upstash can't be reached within 1.5 seconds, or isn't set up in production, the AI turns off and doesn't run unchecked. Upstash's rate limit library lets requests through on a timeout by default; we treat that as an error. During development without Upstash, the counts are kept in memory. The code is in `src/lib/limits/`.
 
 ### Latency
 

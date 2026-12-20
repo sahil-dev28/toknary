@@ -1,27 +1,19 @@
-/**
- * Abuse limits for the AI intake.
- *
- * The route only knows the two interfaces, so shared storage (Upstash) can
- * replace what is here without touching the route.
- */
+/** How many requests one visitor may send. */
+
+import type { Ratelimit } from "@upstash/ratelimit";
 
 export type RateLimitResult =
   | { readonly allowed: true }
   | { readonly allowed: false; readonly retryAfterMs: number };
 
 export interface RateLimiter {
+  /** Throws when the limit can't be checked. The caller decides what then. */
   check(key: string): Promise<RateLimitResult>;
 }
 
-export interface SpendGuard {
-  /** False once today's budget is used up. */
-  mayCall(): Promise<boolean>;
-  record(usd: number): Promise<void>;
-}
-
 /**
- * Counts requests in this process only. On a host that runs several server
- * instances each one counts separately, so the real limit can be higher.
+ * Counts requests in this process only. Fine for development and tests. On a
+ * host with several server instances each one would count separately.
  */
 export function memoryRateLimiter({
   max,
@@ -51,8 +43,23 @@ export function memoryRateLimiter({
   };
 }
 
-/** Placeholder: allows every call until the daily cap has shared storage. */
-export const noSpendCap: SpendGuard = {
-  mayCall: async () => true,
-  record: async () => {},
-};
+/** Shared by every server instance. */
+export function upstashRateLimiter(
+  ratelimit: {
+    limit(
+      key: string,
+    ): Promise<Pick<Awaited<ReturnType<Ratelimit["limit"]>>, "success" | "reset" | "reason">>;
+  },
+  now: () => number = Date.now,
+): RateLimiter {
+  return {
+    async check(key) {
+      const { success, reset, reason } = await ratelimit.limit(key);
+      // The library lets requests through when Redis is slow. We don't.
+      if (reason === "timeout") throw new Error("Rate limit check timed out");
+      return success
+        ? { allowed: true }
+        : { allowed: false, retryAfterMs: Math.max(0, reset - now()) };
+    },
+  };
+}

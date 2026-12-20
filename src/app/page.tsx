@@ -1,4 +1,5 @@
 import { Calculator } from "@/components/calculator/calculator";
+import { aiIsSetUp } from "@/lib/intake/setup";
 
 export default function Home() {
   return (
@@ -13,7 +14,7 @@ export default function Home() {
           six providers and show you what to change, and when not to.
         </p>
       </header>
-      <Calculator aiEnabled={Boolean(process.env.LLM_API_KEY)} />
+      <Calculator aiEnabled={aiIsSetUp(process.env)} />
     </main>
   );
 }

@@ -7,7 +7,7 @@ export const MAX_TEXT_LENGTH = 2000;
 export type IntakeFailure =
   | "bad-request"
   | "too-long"
-  /** No API key is set, so the AI is turned off. */
+  /** No API key, or the limits that keep it safe can't be checked. */
   | "off"
   /** The visitor is somewhere Google's free tier may not be offered. */
   | "region"

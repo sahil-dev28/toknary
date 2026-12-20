@@ -7,14 +7,14 @@ import {
   type IntakeFailure,
   type IntakeResponse,
 } from "@/lib/intake/contract";
-import { extractWorkloads } from "@/lib/intake/extract";
-import type { RateLimiter, SpendGuard } from "@/lib/intake/limits";
+import { extractWorkloads, logLimitError } from "@/lib/intake/extract";
 import { needsPaidTier } from "@/lib/intake/region";
+import type { IntakeLimits } from "@/lib/intake/setup";
 
 export interface IntakeDeps {
   readonly apiKey: string | undefined;
-  readonly limiter: RateLimiter;
-  readonly spend: SpendGuard;
+  /** Null when there is no safe way to limit use: the AI is then off. */
+  readonly limits: IntakeLimits | null;
   /** For the whole AI step, a retry included. */
   readonly timeoutMs: number;
   readonly retryDelayMs: number;
@@ -55,19 +55,25 @@ function clientIp(request: Request): string {
 
 export async function handleIntake(
   request: Request,
-  { apiKey, limiter, spend, timeoutMs, retryDelayMs, fetch }: IntakeDeps,
+  { apiKey, limits, timeoutMs, retryDelayMs, fetch }: IntakeDeps,
 ): Promise<Response> {
   const body = requestSchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return fail("bad-request");
   const { text } = body.data;
   if (text.length > MAX_TEXT_LENGTH) return fail("too-long");
-  if (!apiKey) return fail("off");
+  if (!apiKey || !limits) return fail("off");
   // Set by Vercel. Missing elsewhere, such as on localhost.
   if (needsPaidTier(request.headers.get("x-vercel-ip-country"))) {
     return fail("region");
   }
 
-  const limit = await limiter.check(clientIp(request));
+  const limit = await limits.limiter
+    .check(clientIp(request))
+    .catch((error: unknown) => {
+      logLimitError("rate limit", error);
+      return null;
+    });
+  if (!limit) return fail("off");
   if (!limit.allowed) {
     const seconds = Math.ceil(limit.retryAfterMs / 1000);
     return fail("rate-limited", { "Retry-After": String(seconds) });
@@ -76,7 +82,7 @@ export async function handleIntake(
   return reply(
     await extractWorkloads(text, {
       apiKey,
-      spend,
+      spend: limits.spend,
       timeoutMs,
       retryDelayMs,
       fetch,

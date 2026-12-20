@@ -8,7 +8,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-The tests need no API key and no network: Gemini's answers are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
+The tests need no API key and no network: Gemini's answers and Redis are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
 
 ## Test list
 
@@ -26,7 +26,9 @@ The tests need no API key and no network: Gemini's answers are faked. They run i
 | `src/lib/workload/storage.test.ts` | Saved form state, including broken or blocked storage |
 | `src/lib/intake/output.test.ts` | Checking the AI's answer |
 | `src/lib/intake/handler.test.ts` | The intake route: limits, region, retry, time limit, failures, logging |
-| `src/lib/intake/limits.test.ts` | The per-IP rate limiter |
+| `src/lib/intake/setup.test.ts` | The AI is off in production without a key or without Upstash |
+| `src/lib/limits/rate-limit.test.ts` | The per-IP rate limit, and that an Upstash timeout never counts as allowed |
+| `src/lib/limits/spend-cap.test.ts` | The daily spend cap: parallel calls, unused money given back, midnight, the $5 maximum |
 | `src/lib/intake/region.test.ts` | Which countries the AI is switched off in |
 | `src/lib/intake/prompt.test.ts` | The prompt lists every option we accept and matches PROMPTS.md |
 | `src/lib/intake/request.test.ts` | The browser's side: odd answers, no network, messages |
@@ -54,4 +56,4 @@ In `src/lib/intake/output.test.ts`:
 - **Rejected as a whole:** one bad workload rejects all of them, and so do more than 10.
 - **Guessed values:** a number the user never wrote is marked as guessed, even if the AI says it was stated.
 
-The fallback is covered in `handler.test.ts` and `request.test.ts`: no API key, a blocked region, too many requests, the spend cap, a timeout, an API error, an unusable answer and no network each end in a reason the page can show. The manual form keeps working in all of them.
+The fallback is covered in `handler.test.ts` and `request.test.ts`: no API key, a blocked region, too many requests, the spend cap, limits that can't be checked, a timeout, an API error, an unusable answer and no network each end in a reason the page can show. The manual form keeps working in all of them.

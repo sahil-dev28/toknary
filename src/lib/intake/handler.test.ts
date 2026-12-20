@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MAX_TEXT_LENGTH } from "@/lib/intake/contract";
 import { handleIntake, type IntakeDeps } from "@/lib/intake/handler";
-import { memoryRateLimiter } from "@/lib/intake/limits";
+import { memoryRateLimiter } from "@/lib/limits/rate-limit";
+import type { Reservation } from "@/lib/limits/spend-cap";
 
 const field = <T>(value: T, source = "stated") => ({ value, source });
 
@@ -40,11 +41,15 @@ function apiMessage({
 
 function setup(overrides: Partial<IntakeDeps> = {}) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => apiMessage());
-  const spend = { mayCall: vi.fn(async () => true), record: vi.fn(async () => {}) };
+  const settle = vi.fn(async () => {});
+  const reserve = vi.fn(async (): Promise<Reservation | null> => ({ settle }));
+  const spend = { reserve, settle };
   const deps: IntakeDeps = {
     apiKey: "test-key",
-    limiter: memoryRateLimiter({ max: 5, windowMs: 1000 }),
-    spend,
+    limits: {
+      limiter: memoryRateLimiter({ max: 5, windowMs: 1000 }),
+      spend: { reserve },
+    },
     fetch,
     timeoutMs: 1000,
     retryDelayMs: 1,
@@ -101,11 +106,12 @@ describe("handleIntake", () => {
     expect(sent.input).toContain(REQUEST.text);
   });
 
-  it("records the cost of the call", async () => {
+  it("reserves the highest possible cost first, then settles the real one", async () => {
     const { deps, spend } = setup();
     await handleIntake(post(REQUEST), deps);
+    expect(spend.reserve).toHaveBeenCalledWith(expect.closeTo(0.018));
     // 2M tokens in at $0.30 + 1M out, thinking included, at $2.50.
-    expect(spend.record).toHaveBeenCalledWith(expect.closeTo(3.1));
+    expect(spend.settle).toHaveBeenCalledWith(expect.closeTo(3.1));
   });
 
   it.each([undefined, ""])("is off without an API key (%j)", async (apiKey) => {
@@ -132,7 +138,7 @@ describe("handleIntake", () => {
     expect(response.status).toBe(451);
     expect(await response.json()).toEqual({ ok: false, reason: "region" });
     expect(fetch).not.toHaveBeenCalled();
-    expect(spend.record).not.toHaveBeenCalled();
+    expect(spend.reserve).not.toHaveBeenCalled();
   });
 
   it("works in other countries, and when the country is unknown", async () => {
@@ -142,7 +148,9 @@ describe("handleIntake", () => {
   });
 
   it("limits requests per IP and says when to retry", async () => {
-    const { deps, fetch } = setup({ limiter: memoryRateLimiter({ max: 1, windowMs: 60_000, now: () => 0 }) });
+    const { fetch, spend, ...rest } = setup();
+    const limiter = memoryRateLimiter({ max: 1, windowMs: 60_000, now: () => 0 });
+    const deps = { ...rest.deps, limits: { limiter, spend } };
     await handleIntake(post(REQUEST), deps);
     const blocked = await handleIntake(post(REQUEST), deps);
 
@@ -155,7 +163,7 @@ describe("handleIntake", () => {
 
   it("does not call the AI once the spend cap is reached", async () => {
     const { deps, fetch, spend } = setup();
-    spend.mayCall.mockResolvedValue(false);
+    spend.reserve.mockResolvedValue(null);
     expect(await reasonFor(deps)).toEqual(failure(503, "spend-cap"));
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -169,7 +177,37 @@ describe("handleIntake", () => {
         }),
     });
     expect(await reasonFor(deps)).toEqual(failure(504, "timeout"));
-    expect(spend.record).toHaveBeenCalledWith(expect.any(Number));
+    expect(spend.settle).toHaveBeenCalledWith(expect.closeTo(0.018));
+  });
+
+  describe("when the limits can't be checked", () => {
+    const down = async () => {
+      throw new Error("no connection, command was: 1.2.3.4");
+    };
+
+    it("turns the AI off instead of calling it unchecked", async () => {
+      const { deps, fetch, spend } = setup();
+      const noLimiter = { ...deps, limits: { limiter: { check: down }, spend } };
+      expect(await reasonFor(noLimiter)).toEqual(failure(503, "off"));
+
+      spend.reserve.mockImplementation(down);
+      expect(await reasonFor(deps)).toEqual(failure(503, "off"));
+      expect(fetch).not.toHaveBeenCalled();
+      // Upstash's errors repeat the command, which holds the IP address.
+      expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("1.2.3.4");
+    });
+
+    it("still returns the answer when only settling fails", async () => {
+      const { deps, spend } = setup();
+      spend.settle.mockImplementation(down);
+      expect((await handleIntake(post(REQUEST), deps)).status).toBe(200);
+    });
+  });
+
+  it("is off when no limits are set up", async () => {
+    const { deps, fetch } = setup({ limits: null });
+    expect(await reasonFor(deps)).toEqual(failure(503, "off"));
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   describe("when Gemini is overloaded (503)", () => {
@@ -182,7 +220,7 @@ describe("handleIntake", () => {
 
       expect((await handleIntake(post(REQUEST), deps)).status).toBe(200);
       expect(fetch).toHaveBeenCalledTimes(2);
-      expect(spend.record).toHaveBeenCalledTimes(2);
+      expect(spend.settle).toHaveBeenCalledTimes(2);
     });
 
     it("gives up after the second 503", async () => {
@@ -191,13 +229,13 @@ describe("handleIntake", () => {
 
       expect(await reasonFor(deps)).toEqual(failure(502, "failed"));
       expect(fetch).toHaveBeenCalledTimes(2);
-      expect(spend.record).toHaveBeenCalledTimes(2);
+      expect(spend.settle).toHaveBeenCalledTimes(2);
     });
 
     it("does not try again once the spend cap is reached", async () => {
       const { deps, fetch, spend } = setup();
       fetch.mockImplementation(async () => overloaded());
-      spend.mayCall.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      spend.reserve.mockResolvedValueOnce({ settle: spend.settle }).mockResolvedValueOnce(null);
 
       expect(await reasonFor(deps)).toEqual(failure(503, "spend-cap"));
       expect(fetch).toHaveBeenCalledTimes(1);

@@ -5,9 +5,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 
 import type { IntakeResponse } from "@/lib/intake/contract";
-import type { SpendGuard } from "@/lib/intake/limits";
 import { intakeOutputSchema, parseIntakeOutput } from "@/lib/intake/output";
 import { SYSTEM_PROMPT, userMessage } from "@/lib/intake/prompt";
+import type { Reservation, SpendGuard } from "@/lib/limits/spend-cap";
 
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
@@ -18,7 +18,10 @@ const MAX_OUTPUT_TOKENS = 6000;
 const INPUT_PRICE = 0.3 / 1_000_000;
 const OUTPUT_PRICE = 2.5 / 1_000_000;
 
-/** More than any call can cost: used when a call ends without a usage report. */
+/**
+ * More than any call can cost. Reserved before each call, and kept when a call
+ * ends without a usage report.
+ */
 const WORST_CASE_USD = 10_000 * INPUT_PRICE + MAX_OUTPUT_TOKENS * OUTPUT_PRICE;
 
 /** The parts of Google's answer we read. */
@@ -113,6 +116,12 @@ async function callGemini(
   }
 }
 
+/** Only the error's name: Upstash's message repeats the visitor's IP address. */
+export function logLimitError(limit: string, error: unknown): void {
+  const name = error instanceof Error ? error.name : "Unknown";
+  console.error("Could not check a limit", { limit, name });
+}
+
 /** Resolves early when the time limit hits. */
 function wait(ms: number, signal: AbortSignal): Promise<void> {
   return sleep(ms, undefined, { signal }).catch(() => {});
@@ -141,11 +150,26 @@ export async function extractWorkloads(
   const signal = AbortSignal.timeout(timeoutMs);
 
   const attempt = async (): Promise<Call> => {
-    if (!(await spend.mayCall())) {
-      return { response: { ok: false, reason: "spend-cap" }, costUsd: 0 };
+    const refuse = (reason: "off" | "spend-cap"): Call => ({
+      response: { ok: false, reason },
+      costUsd: 0,
+    });
+    let reservation: Reservation | null;
+    try {
+      reservation = await spend.reserve(WORST_CASE_USD);
+    } catch (error) {
+      logLimitError("spend cap", error);
+      return refuse("off");
     }
+    if (!reservation) return refuse("spend-cap");
+
     const call = await callGemini(text, apiKey, signal, fetch);
-    await spend.record(call.costUsd);
+    try {
+      await reservation.settle(call.costUsd);
+    } catch (error) {
+      // The full reservation stays counted, which is the safe side.
+      logLimitError("spend cap", error);
+    }
     return call;
   };
 
