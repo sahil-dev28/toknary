@@ -16,6 +16,7 @@ function lines() {
 
 function setup(overrides: Partial<CreateLeadDeps> = {}) {
   const reports = {
+    exists: vi.fn<ReportStore["exists"]>(async () => true),
     create: vi.fn<ReportStore["create"]>(),
     find: vi.fn<ReportStore["find"]>(async () => ({ lines: lines(), madeOn: "2026-12-21" })),
   };

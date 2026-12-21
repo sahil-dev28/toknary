@@ -15,6 +15,7 @@ function lines() {
 
 function setup(overrides: Partial<CreateReportDeps> = {}) {
   const store = {
+    exists: vi.fn<ReportStore["exists"]>(async () => true),
     create: vi.fn<ReportStore["create"]>(async () => ID),
     find: vi.fn<ReportStore["find"]>(async () => null),
   };

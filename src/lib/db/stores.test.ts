@@ -26,7 +26,7 @@ function setup(status: number, body: unknown) {
   if (!db) throw new Error("The client must exist");
   const sent = () => {
     const [url, init] = fetch.mock.calls[0];
-    return { url: new URL(String(url)), body: JSON.parse(String(init?.body)) };
+    return { url: new URL(String(url)), body: init?.body ? JSON.parse(String(init.body)) : null };
   };
   return { db, fetch, sent };
 }
@@ -65,6 +65,14 @@ describe("reportStore", () => {
       lines: exampleLines(),
       madeOn: "2026-12-20",
     });
+  });
+
+  it("checks whether a report exists without reading it", async () => {
+    const found = setup(200, [{ id: ID }]);
+    expect(await reportStore(found.db).exists(ID)).toBe(true);
+    expect(found.sent().url.searchParams.get("select")).toBe("id");
+    expect(await reportStore(setup(200, []).db).exists(ID)).toBe(false);
+    await expect(reportStore(setup(500, { code: "XX000" }).db).exists(ID)).rejects.toThrow();
   });
 
   it("returns null for an unknown report", async () => {

@@ -16,6 +16,8 @@ export interface SavedReport {
 export interface ReportStore {
   /** Returns the new report's id. */
   create(lines: readonly WorkloadLine[], madeOn: IsoDate): Promise<string>;
+  /** Cheap: reads only the id. Throws when the database fails. */
+  exists(id: string): Promise<boolean>;
   /** Null when there is no such report. Throws when the database fails. */
   find(id: string): Promise<SavedReport | null>;
 }
@@ -34,6 +36,17 @@ export function reportStore(db: DbClient): ReportStore {
         .insert({ id, lines, made_on: madeOn });
       if (error) throw dbError("save the report", error);
       return id;
+    },
+
+    async exists(id) {
+      if (!isReportId(id)) return false;
+      const { data, error } = await db
+        .from("reports")
+        .select("id")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw dbError("check the report", error);
+      return data !== null;
     },
 
     async find(id) {
