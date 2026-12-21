@@ -89,7 +89,12 @@ function CalculatorBody({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    // Until the browser has read saved workloads, the example only holds the
+    // space: showing it would flash it before the visitor's own workloads.
+    <div
+      className={canReadSaved ? "flex flex-col gap-8" : "invisible flex flex-col gap-8"}
+      inert={!canReadSaved}
+    >
       {aiEnabled && (
         <IntakeBox
           onWorkloads={(workloads) =>
