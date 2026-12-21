@@ -1,6 +1,6 @@
 /** The one email we send: a link to the visitor's report. */
 
-import type { LeadKind } from "@/lib/db/leads";
+import type { LeadKind } from "@/lib/leads/fields";
 
 export interface EmailMessage {
   readonly to: string;

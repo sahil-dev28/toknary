@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { LEAD_KINDS, SPEND_BANDS, type LeadStore } from "@/lib/db/leads";
+import type { LeadStore } from "@/lib/db/leads";
+import { LEAD_KINDS, SPEND_BANDS } from "@/lib/leads/fields";
 import { isReportId } from "@/lib/db/report-id";
 import type { ReportStore } from "@/lib/db/reports";
 import { checkLimit, logError, readJson } from "@/lib/http";

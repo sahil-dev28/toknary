@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { LeadForm } from "@/components/calculator/report-sharing";
 import type { Report } from "@/lib/engine";
 import {
   MIN_LEVER_SAVING,
@@ -33,19 +33,13 @@ export function EfficientBox({ report }: { readonly report: Report }) {
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
         {explanation(report)} Prices change often, though.
       </p>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          disabled
-          aria-describedby="price-drop-soon"
-          className="h-11 px-4 whitespace-normal"
-        >
-          Tell me when prices drop for my stack
-        </Button>
-        <p id="price-drop-soon" className="text-sm font-medium">
-          Coming soon
-        </p>
+      <div className="mt-6 max-w-xl">
+        <LeadForm
+          kind="price-drop"
+          title="Hear when prices drop"
+          intro="Leave your email and we keep it with this report, so we can tell you if a cheaper option appears for this setup."
+          submitLabel="Tell me when prices drop for my stack"
+        />
       </div>
     </aside>
   );

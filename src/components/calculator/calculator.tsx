@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
 import { IntakeBox } from "@/components/calculator/intake-box";
+import { ReportSharingProvider } from "@/components/calculator/report-sharing";
 import { Results } from "@/components/calculator/results";
 import { WorkloadForm } from "@/components/calculator/workload-form";
 import { analyse, type Report, type WorkloadLine } from "@/lib/engine";
@@ -60,6 +61,8 @@ function CalculatorBody({
   // The AI answers later, when `lines` from that render may be out of date.
   const latestLines = useRef(lines);
   const [report, setReport] = useState<Report | null>(null);
+  /** What the report on screen was made from, and a key for each new run. */
+  const [shown, setShown] = useState<{ lines: WorkloadLine[]; key: number } | null>(null);
   const [priceChanges, setPriceChanges] = useState<PriceChange[]>([]);
   const [outOfDate, setOutOfDate] = useState(false);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
@@ -77,6 +80,7 @@ function CalculatorBody({
     // flushSync: the results must be on the page before focus moves there.
     flushSync(() => {
       setReport(analyse(lines, { asOf: pricingDate(today) }));
+      setShown((previous) => ({ lines, key: (previous?.key ?? 0) + 1 }));
       setPriceChanges(announcedChanges(today));
       setOutOfDate(false);
     });
@@ -99,14 +103,17 @@ function CalculatorBody({
         onChange={changeLines}
         onSubmit={run}
       />
-      {report && (
-        <Results
-          report={report}
-          priceChanges={priceChanges}
-          outOfDate={outOfDate}
-          formId={FORM_ID}
-          headingRef={resultsHeading}
-        />
+      {report && shown && (
+        // A new key per run: a new report gets its own link.
+        <ReportSharingProvider key={shown.key} lines={shown.lines}>
+          <Results
+            report={report}
+            priceChanges={priceChanges}
+            outOfDate={outOfDate}
+            formId={FORM_ID}
+            headingRef={resultsHeading}
+          />
+        </ReportSharingProvider>
       )}
     </div>
   );

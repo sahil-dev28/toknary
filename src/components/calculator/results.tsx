@@ -4,6 +4,7 @@ import { EfficientBox } from "@/components/calculator/efficient-box";
 import { LeverChart } from "@/components/calculator/lever-chart";
 import { LineCard } from "@/components/calculator/line-card";
 import { MeterlineBox } from "@/components/calculator/meterline-box";
+import { SaveAndShare } from "@/components/calculator/report-sharing";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/engine";
 import { formatPercent, formatUsd } from "@/lib/engine/prices";
@@ -63,6 +64,7 @@ export function Results({
           <LeverChart report={report} />
         </div>
       </div>
+      <SaveAndShare />
       {report.lines.map((result, index) => (
         <LineCard key={index} result={result} position={index + 1} />
       ))}

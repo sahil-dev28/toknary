@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ReportSharingProvider } from "@/components/calculator/report-sharing";
 import { Results } from "@/components/calculator/results";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/pricing/pricing-date";
@@ -52,7 +53,9 @@ export default async function ReportPage({ params }: PageProps<"/r/[id]">) {
           providers. It shows workloads and costs only, never who made it.
         </p>
       </header>
-      <Results report={report} priceChanges={priceChanges} />
+      <ReportSharingProvider savedId={(await params).id}>
+        <Results report={report} priceChanges={priceChanges} />
+      </ReportSharingProvider>
       <aside
         aria-labelledby="own-bill-title"
         className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-8"

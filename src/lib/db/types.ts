@@ -1,6 +1,6 @@
 /** The tables in `supabase/schema.sql`, as the Supabase client wants them. */
 
-import type { LeadKind, SpendBand } from "@/lib/db/leads";
+import type { LeadKind, SpendBand } from "@/lib/leads/fields";
 import type { WorkloadLine } from "@/lib/engine";
 
 // Type aliases, not interfaces: the client needs index signatures.
