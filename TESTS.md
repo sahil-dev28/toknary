@@ -31,6 +31,8 @@ The tests need no API key and no network: Gemini's answers, Redis and Supabase a
 | `src/lib/limits/client-ip.test.ts` | Reading the visitor's IP address |
 | `src/lib/reports/view.test.ts` | A shared report is priced as on the day it was made; honest titles |
 | `src/lib/reports/preview.test.ts` | What the link preview image says, including small and zero savings |
+| `src/lib/leads/create.test.ts` | The lead route: saved before emailing, limits per IP and per address, hidden bot field, failures |
+| `src/lib/leads/email.test.ts` | The email text, HTML escaping, sending through Resend and its failures |
 | `src/lib/site-url.test.ts` | The site address used in previews and emails |
 | `src/lib/db/stores.test.ts` | Saving and reading reports, saving leads, database errors without personal data |
 | `src/lib/intake/output.test.ts` | Checking the AI's answer |

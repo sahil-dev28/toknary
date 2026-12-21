@@ -41,8 +41,8 @@ TODO: describe `dev`, `build`, `lint`, `typecheck` and `test`.
 TODO: 5 trade-offs and why.
 
 1. **The AI intake is switched off in the EEA, Switzerland and the UK.** It runs on Gemini's free tier, and [Google's terms](https://aistudio.google.com/docs/terms) allow only the paid tier for users there. Turning it off for everyone would hide the feature, and a paid key would need billing for a demo. So the server checks the visitor's country (Vercel's `x-vercel-ip-country` header) before calling Gemini, and those visitors are pointed to the manual form. If the country is unknown, as on localhost, the AI stays on. The list is the EU and EEA countries [as listed by GOV.UK](https://www.gov.uk/eu-eea), Switzerland and the UK. It also includes seven EU territories with their own country codes (GF, GP, MQ, YT, RE, MF, AX), added conservatively from general knowledge, not from a checked source. The trade-off: location by IP address isn't exact, and a VPN gets around it. With a paid key, this check can be removed.
-2. TODO
-3. TODO
+2. **Report emails come from Resend's test sender, so most visitors won't get them.** There is no verified domain, and without one Resend delivers only to the address the account was opened with. Buying a domain for a demo seemed wrong, so the page never depends on the email: after saving, it always shows the report link, and if the email can't be sent it says "We couldn't email you, but here's your link". The lead is saved either way. A verified domain would remove this limit without code changes, apart from the sender address in `src/lib/leads/email.ts`.
+3. **Reports store inputs and a date, and are priced again when viewed.** A report row holds the workloads and the day it was made, not the results. That is simpler, keeps totals out of the browser's hands (nobody can save a made-up saving), and a corrected price also fixes old reports. The cost: a price correction can change the numbers in a report someone already shared. Pages are cached, so this happens only after a new deploy.
 4. TODO
 5. TODO
 

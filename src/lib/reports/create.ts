@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import type { ReportStore } from "@/lib/db/reports";
+import { checkLimit, logError, readJson } from "@/lib/http";
 import type { IsoDate } from "@/lib/pricing/models";
 import { clientIp } from "@/lib/limits/client-ip";
 import type { RateLimiter } from "@/lib/limits/rate-limit";
@@ -46,39 +47,20 @@ const fail = (reason: CreateReportFailure, headers?: HeadersInit) =>
     headers,
   });
 
-function logError(action: string, error: unknown) {
-  // The message only: errors from our stores never hold what a visitor sent.
-  const message = error instanceof Error ? error.message : "Unknown";
-  console.error(`Could not ${action}`, { message });
-}
-
 export async function handleCreateReport(
   request: Request,
   { reports, limiter, today }: CreateReportDeps,
 ): Promise<Response> {
   if (!reports || !limiter) return fail("off");
 
-  const text = await request.text().catch(() => "");
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
-    return fail("too-large");
-  }
-  let json: unknown = null;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    // Handled below as a bad request.
-  }
+  const { tooLarge, json } = await readJson(request, MAX_BODY_BYTES);
+  if (tooLarge) return fail("too-large");
   const body = requestSchema.safeParse(json);
   if (!body.success) return fail("bad-request");
 
-  const limit = await limiter.check(clientIp(request)).catch((error: unknown) => {
-    logError("check the report rate limit", error);
-    return null;
-  });
-  if (!limit) return fail("off");
-  if (!limit.allowed) {
-    const seconds = Math.ceil(limit.retryAfterMs / 1000);
-    return fail("rate-limited", { "Retry-After": String(seconds) });
+  const limit = await checkLimit(limiter, clientIp(request), "report");
+  if (!limit.ok) {
+    return fail(limit.reason, limit.reason === "rate-limited" ? limit.headers : undefined);
   }
 
   try {

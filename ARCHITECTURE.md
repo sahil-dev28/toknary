@@ -59,6 +59,17 @@ Each limit is longer than the one before, so the user gets our own message and n
 
 While the AI is working, the form stays usable. If the AI fails for any reason, the page says why and points to the form; the typed text and existing workloads stay.
 
+## Lead form limits
+
+`POST /api/leads` saves an email for a report, then emails the report link.
+
+- **Per IP:** 5 requests an hour. **Per email address:** 3 a day, counted under a hash so addresses never sit in Redis. The second limit stops anyone flooding someone else's inbox from many IPs.
+- **Size:** 4 KB body, email up to 254 characters, company and role up to 100.
+- **Bots:** a hidden field people don't see. If it is filled in, the answer looks normal and nothing is saved or sent.
+- **Email can't be abused for spam:** it contains only our headline and our link, never text the visitor typed. Links use our own address, never the request's `Host` header.
+- **Email is best effort:** the lead is saved first. If Resend fails, the page still shows the link.
+- If the database or the rate limit is unavailable, the form says so and the calculator keeps working.
+
 ## Stored data
 
 Two Supabase tables, defined in `supabase/schema.sql`:
