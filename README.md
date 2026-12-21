@@ -6,6 +6,13 @@ Toknary is a free calculator for engineers and founders who pay for LLM APIs. De
 
 **Live app:** https://toknary.vercel.app
 
+**Lighthouse (PageSpeed Insights, 21 Dec 2026):** mobile scores Performance 100, Accessibility 100, Best Practices 100, SEO 100. [See the report](https://pagespeed.web.dev/analysis/https-toknary-vercel-app/95hwfvb3a1wfx5t8h5ph2?form_factor=mobile).
+
+| | First Contentful Paint | Largest Contentful Paint | Total Blocking Time | Cumulative Layout Shift |
+|---|---|---|---|---|
+| Mobile | 0.9 s | 0.9 s | 90 ms | 0 |
+| Desktop | 0.2 s | 0.2 s | 10 ms | 0 |
+
 ## Screenshots
 
 <!-- TODO: add at least 3 screenshots. -->

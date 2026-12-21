@@ -49,3 +49,27 @@ _Written the next morning (2026-12-19)._
 **Stuck on:** The `.env.local` file was saved in the wrong folder, which delayed the real API test. Anthropic's API has no free tier, so I switched the intake to Gemini's free tier to keep the demo at $0. Gemini answered "high demand" (503) in 6 of the first 27 real calls, which is why there is a retry.
 
 **Tomorrow:** Backend: Upstash rate limit, enforced $5/day cap, Supabase for reports and leads, Resend email, the price-drop signup, and the shareable URL with an OG image. One or two prompt-injection checks against the real model. Customer conversations, GTM, unit economics, metrics and landing copy.
+
+## Day 5 — 2026-12-20
+
+**Hours worked:** 5
+
+**Shipped today:** Planned the backend and made the $5/day AI cap real. Each AI call now reserves its worst-case cost ($0.018) in one atomic Redis step, then settles to the real cost, so parallel requests can't pass the cap together. Rate limits moved to Upstash, so all server instances share one count. If Upstash is down, or not set up in production, the AI turns off instead of running unchecked. Wrote the database schema for reports and leads, with row level security and a server role that can add leads but never read them.
+
+**Learned:** Checking the total and counting afterwards isn't a cap: 400 parallel requests would all see "under $5" before any of them counted. Reserving first fixed it: on a local Redis, exactly 277 of 400 got through ($4.986). Upstash's rate-limit library lets requests through when Redis times out, so the code treats a timeout as an error.
+
+**Stuck on:** The Supabase URL in `.env.local` held only the project id, not the full URL, so the client crashed. The code now refuses a URL that isn't http(s) and logs why.
+
+**Tomorrow:** Deadline day. Save reports, the public `/r/[id]` page with a preview image, leads with Resend email, and the share and email buttons. Then docs.
+
+## Day 6 — 2026-12-21
+
+**Hours worked:** 9
+
+**Shipped today:** The rest of the backend and the sharing UI. Reports save only the workloads and the date under a random 128-bit id, and are priced again when viewed. Public report pages with link previews, a preview image showing the yearly saving, and a real 404 for unknown links. A lead form that saves first and then emails the link through Resend, with per-IP and per-email limits and a hidden field for bots. "Get a link to share", "Email me this report", the price-drop signup and a "Book a call with Meterline" option for savings over $1,000/month. Tested prompt injection against the real model (both attempts held). Finished ARCHITECTURE.md, the README and TESTS.md. An evening review found and fixed three problems: visitor IPs could reach the logs through Upstash error messages, fake report ids could use up someone's daily emails, and the AI route read huge bodies in full. 331 tests pass.
+
+**Learned:** With Cache Components, a page sends its status (200) before it can look anything up, so a missing report can't get a 404 from the page itself. The check had to move into the proxy, which runs first. Error messages can carry personal data: Upstash repeats the whole command, including the key with the visitor's IP. Copy can be dishonest even when the code works: the call form promised that Meterline would email, but nothing tells Meterline.
+
+**Stuck on:** Resend's test sender only delivers to my own address without a verified domain, so other visitors see their link on the page instead. Lighthouse couldn't run from the agent session (blocked download, PageSpeed quota), so I ran it myself on PageSpeed Insights (mobile): Performance 100, Accessibility 100, Best Practices 100, SEO 100, with LCP 0.9 s and CLS 0. No fixes were needed.
+
+**Tomorrow:** Submitted. If there were a next week: a verified email domain, real price-drop alerts, and the customer conversations.
