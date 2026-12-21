@@ -8,7 +8,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-The tests need no API key and no network: Gemini's answers and Redis are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
+The tests need no API key and no network: Gemini's answers, Redis and Supabase are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
 
 ## Test list
 
@@ -24,6 +24,9 @@ The tests need no API key and no network: Gemini's answers and Redis are faked. 
 | `src/lib/report/*.test.ts` | Chart totals, per-workload summaries, when the Meterline box shows |
 | `src/lib/workload/schema.test.ts` | Form input rules, the example, guessed values |
 | `src/lib/workload/storage.test.ts` | Saved form state, including broken or blocked storage |
+| `src/lib/workload/line.test.ts` | Workloads from outside: limits, unknown values, private fields dropped |
+| `src/lib/db/report-id.test.ts` | Report ids are random and well-formed |
+| `src/lib/db/stores.test.ts` | Saving and reading reports, saving leads, database errors without personal data |
 | `src/lib/intake/output.test.ts` | Checking the AI's answer |
 | `src/lib/intake/handler.test.ts` | The intake route: limits, region, retry, time limit, failures, logging |
 | `src/lib/intake/setup.test.ts` | The AI is off in production without a key or without Upstash |

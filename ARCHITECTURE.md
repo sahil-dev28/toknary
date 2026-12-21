@@ -59,6 +59,21 @@ Each limit is longer than the one before, so the user gets our own message and n
 
 While the AI is working, the form stays usable. If the AI fails for any reason, the page says why and points to the form; the typed text and existing workloads stay.
 
+## Stored data
+
+Two Supabase tables, defined in `supabase/schema.sql`:
+
+| Table | Holds | Who can read it |
+|---|---|---|
+| `reports` | The workloads and the day the report was made | Anyone with the link, through our server |
+| `leads` | Email, company, role, spend band, call request, and which report it belongs to | Only the project owner, in the Supabase dashboard |
+
+- **Personal data is kept apart.** A public report never has to be stripped of an email, because the email was never in it.
+- **The browser never talks to Supabase.** Row level security is on with no policies, and the browser roles have no rights on either table.
+- **The server can add leads but not read them.** A bug in the app can't leak an email address.
+- **Report links can't be guessed:** each id is 128 random bits.
+- **Only inputs are stored, not results.** Unknown fields, such as the AI's note about a workload, are dropped before saving.
+
 ## Scaling to 10,000 reports a day
 
 TODO
