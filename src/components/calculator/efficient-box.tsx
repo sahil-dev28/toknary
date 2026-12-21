@@ -37,7 +37,7 @@ export function EfficientBox({ report }: { readonly report: Report }) {
         <LeadForm
           kind="price-drop"
           title="Hear when prices drop"
-          intro="Leave your email and we keep it with this report, so we can tell you if a cheaper option appears for this setup."
+          intro="Leave your email and we keep it with this report. Alerts aren't automatic yet, so we can't promise when you'll hear from us."
           submitLabel="Tell me when prices drop for my stack"
         />
       </div>

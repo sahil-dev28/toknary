@@ -46,7 +46,7 @@ export function MeterlineBox({ report }: { readonly report: Report }) {
           kind="report"
           wantsCall
           title="Book a call with Meterline"
-          intro="Leave your email and Meterline will get in touch to set up a 20-minute call about this report. We also send you the report link."
+          intro="Leave your email and we pass your request to Meterline's team, with this report attached. We also send you the report link."
           submitLabel="Book a call with Meterline"
         />
       </div>

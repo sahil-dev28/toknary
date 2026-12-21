@@ -59,9 +59,18 @@ export function ReportSharingProvider({
 
 const absolute = (path: string) => new URL(path, window.location.origin).href;
 
-function Status({ children, tone }: { readonly children: ReactNode; readonly tone?: "error" }) {
+function Status({
+  children,
+  tone,
+  id,
+}: {
+  readonly children: ReactNode;
+  readonly tone?: "error";
+  readonly id?: string;
+}) {
   return (
     <p
+      id={id}
       className={cn(
         "text-sm leading-6 text-pretty",
         tone === "error" ? "text-destructive" : "text-muted-foreground",
@@ -72,7 +81,14 @@ function Status({ children, tone }: { readonly children: ReactNode; readonly ton
   );
 }
 
-function LinkLine({ path }: { readonly path: string }) {
+function LinkLine({
+  path,
+  describedBy,
+}: {
+  readonly path: string;
+  /** The message about it, read out when focus lands on the link. */
+  readonly describedBy?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -87,6 +103,7 @@ function LinkLine({ path }: { readonly path: string }) {
       <input
         ref={input}
         id={id}
+        aria-describedby={describedBy}
         readOnly
         value={link}
         onFocus={(event) => event.currentTarget.select()}
@@ -234,14 +251,14 @@ export function LeadForm({
       <p className="text-sm leading-6 text-muted-foreground">{intro}</p>
       {state.step === "done" ? (
         <div role="status" className="flex w-full flex-col gap-3">
-          <Status>
+          <Status id={`${id}-done`}>
             {wantsCall
-              ? `Thanks. Meterline will email you to set up the call.${state.emailed ? "" : " We couldn't send you the report, but here's your link:"}`
+              ? `Thanks. We've passed your request to Meterline.${state.emailed ? " The report link is in your inbox and here:" : " We couldn't email you the report, but here's your link:"}`
               : state.emailed
                 ? "Sent. Check your inbox. The link is here too:"
                 : "We couldn't email you, but here's your link:"}
           </Status>
-          <LinkLine path={state.path} />
+          <LinkLine path={state.path} describedBy={`${id}-done`} />
         </div>
       ) : (
         <>

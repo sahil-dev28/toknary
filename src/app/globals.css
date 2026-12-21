@@ -69,7 +69,7 @@
   /* Dark enough (3:1) to see where a field is. */
   --input: oklch(0.64 0 0);
   --brand: oklch(0.5 0.12 155);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.5 0.12 155);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -105,7 +105,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --brand: oklch(0.78 0.15 155);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.78 0.15 155);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
