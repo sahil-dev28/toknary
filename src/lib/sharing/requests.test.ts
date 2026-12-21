@@ -40,6 +40,12 @@ describe("requestLead", () => {
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual(LEAD);
   });
 
+  it("asks for a call when the visitor wants one", async () => {
+    const fetch = answer({ ok: true, emailed: true, path: "/r/x" }, 201);
+    await requestLead({ ...LEAD, wantsCall: true }, fetch);
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).wantsCall).toBe(true);
+  });
+
   it("explains a refused address", async () => {
     expect(await requestLead(LEAD, answer({ ok: false, reason: "bad-request" }, 400))).toEqual({
       ok: false,

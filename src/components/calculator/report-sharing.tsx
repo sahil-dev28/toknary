@@ -181,16 +181,20 @@ export function LeadForm({
   title,
   intro,
   submitLabel,
+  wantsCall = false,
 }: {
   readonly kind: LeadKind;
   readonly title: string;
   readonly intro: string;
   readonly submitLabel: string;
+  /** Asks Meterline for a call, with the report attached. */
+  readonly wantsCall?: boolean;
 }) {
   const getLink = use(ReportLinkContext);
   const [state, setState] = useState<LeadState>({ step: "idle" });
+  // Two forms of the same kind can share a page.
+  const id = useId();
   if (!getLink) return null;
-  const id = `lead-${kind}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -209,6 +213,7 @@ export function LeadForm({
       role: text("role"),
       spendBand: (SPEND_BANDS as readonly string[]).includes(band) ? (band as SpendBand) : null,
       website: text("website"),
+      wantsCall,
     });
     setState(
       saved.ok
@@ -230,9 +235,11 @@ export function LeadForm({
       {state.step === "done" ? (
         <div role="status" className="flex w-full flex-col gap-3">
           <Status>
-            {state.emailed
-              ? "Sent. Check your inbox. The link is here too:"
-              : "We couldn't email you, but here's your link:"}
+            {wantsCall
+              ? `Thanks. Meterline will email you to set up the call.${state.emailed ? "" : " We couldn't send you the report, but here's your link:"}`
+              : state.emailed
+                ? "Sent. Check your inbox. The link is here too:"
+                : "We couldn't email you, but here's your link:"}
           </Status>
           <LinkLine path={state.path} />
         </div>
@@ -252,7 +259,7 @@ export function LeadForm({
               className={CONTROL}
             />
           </div>
-          {kind === "report" && (
+          {kind === "report" && !wantsCall && (
             <details className="w-full text-sm">
               <summary className="w-fit cursor-pointer rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand/30">
                 Tell us a bit more (optional)

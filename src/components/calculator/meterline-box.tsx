@@ -1,3 +1,4 @@
+import { LeadForm } from "@/components/calculator/report-sharing";
 import type { Report } from "@/lib/engine";
 import { formatUsd } from "@/lib/engine/prices";
 
@@ -40,6 +41,15 @@ export function MeterlineBox({ report }: { readonly report: Report }) {
           is too little for us to assume a committed discount.
         </p>
       )}
+      <div className="mt-6 max-w-xl rounded-xl bg-background p-5 text-foreground">
+        <LeadForm
+          kind="report"
+          wantsCall
+          title="Book a call with Meterline"
+          intro="Leave your email and Meterline will get in touch to set up a 20-minute call about this report. We also send you the report link."
+          submitLabel="Book a call with Meterline"
+        />
+      </div>
     </aside>
   );
 }

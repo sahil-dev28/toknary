@@ -62,6 +62,8 @@ export interface LeadRequest {
   readonly company?: string;
   readonly role?: string;
   readonly spendBand?: SpendBand | null;
+  /** Asks Meterline for a call. */
+  readonly wantsCall?: boolean;
   /** The hidden field for bots. */
   readonly website: string;
 }
