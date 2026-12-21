@@ -73,6 +73,7 @@ Two Supabase tables, defined in `supabase/schema.sql`:
 - **The server can add leads but not read them.** A bug in the app can't leak an email address.
 - **Report links can't be guessed:** each id is 128 random bits.
 - **Only inputs are stored, not results.** Unknown fields, such as the AI's note about a workload, are dropped before saving.
+- **`POST /api/reports` accepts workloads only, never totals,** so nobody can share a savings figure they made up. The server sets the date. Limits: 10 reports per IP every 10 minutes, at most 20 workloads, a 32 KB body. Without Supabase, or without a working rate limit, saving is off and the calculator still works.
 
 ## Scaling to 10,000 reports a day
 

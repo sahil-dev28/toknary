@@ -38,6 +38,15 @@ describe("createDbClient", () => {
       createDbClient({ SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "" }),
     ).toBeNull();
   });
+
+  // Supabase's client throws on a bad URL, which would break the whole route.
+  it.each(["abcdefghijklmnopqrst", "example.supabase.co", "ftp://example.supabase.co"])(
+    "is null for a URL it can't use (%s)",
+    (url) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(createDbClient({ SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: "key" })).toBeNull();
+    },
+  );
 });
 
 describe("reportStore", () => {

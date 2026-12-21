@@ -9,6 +9,7 @@ import {
 } from "@/lib/intake/contract";
 import { extractWorkloads, logLimitError } from "@/lib/intake/extract";
 import { needsPaidTier } from "@/lib/intake/region";
+import { clientIp } from "@/lib/limits/client-ip";
 import type { IntakeLimits } from "@/lib/intake/setup";
 
 export interface IntakeDeps {
@@ -46,12 +47,6 @@ function reply(body: IntakeResponse, headers?: HeadersInit): Response {
 
 const fail = (reason: IntakeFailure, headers?: HeadersInit) =>
   reply({ ok: false, reason }, headers);
-
-/** Vercel sets this header itself, so a visitor can't fake it there. */
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0].trim() || "unknown";
-}
 
 export async function handleIntake(
   request: Request,

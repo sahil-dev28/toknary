@@ -17,6 +17,11 @@ export function createDbClient(
   fetch: typeof globalThis.fetch = globalThis.fetch,
 ) {
   if (!url || !key) return null;
+  if (!isHttpUrl(url)) {
+    // Supabase's client would throw, and take the whole route down with it.
+    console.error("SUPABASE_URL must be a full URL, like https://<project>.supabase.co");
+    return null;
+  }
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
@@ -24,6 +29,14 @@ export function createDbClient(
         fetch(input, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }),
     },
   });
+}
+
+function isHttpUrl(text: string): boolean {
+  try {
+    return ["http:", "https:"].includes(new URL(text).protocol);
+  } catch {
+    return false;
+  }
 }
 
 export type DbClient = NonNullable<ReturnType<typeof createDbClient>>;
