@@ -250,6 +250,13 @@ describe("handleIntake", () => {
     });
   });
 
+  it("refuses a huge body before reading it as JSON", async () => {
+    const { deps, fetch } = setup();
+    const huge = JSON.stringify({ text: "a".repeat(50_000) });
+    expect(await reasonFor(deps, huge)).toEqual(failure(413, "too-long"));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it.each([400, 429, 500])("reports a %i from the AI as a failure, without retrying", async (status) => {
     const { deps, fetch } = setup();
     fetch.mockImplementation(async () => Response.json({ error: { code: status, message: "no" } }, { status }));

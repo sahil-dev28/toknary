@@ -9,6 +9,7 @@ import {
 } from "@/lib/intake/contract";
 import { extractWorkloads, logLimitError } from "@/lib/intake/extract";
 import { needsPaidTier } from "@/lib/intake/region";
+import { readJson } from "@/lib/http";
 import { clientIp } from "@/lib/limits/client-ip";
 import type { IntakeLimits } from "@/lib/intake/setup";
 
@@ -52,7 +53,10 @@ export async function handleIntake(
   request: Request,
   { apiKey, limits, timeoutMs, retryDelayMs, fetch }: IntakeDeps,
 ): Promise<Response> {
-  const body = requestSchema.safeParse(await request.json().catch(() => null));
+  // 2,000 characters fit in 8 KB even when every one takes 4 bytes.
+  const { tooLarge, json } = await readJson(request, 4 * MAX_TEXT_LENGTH);
+  if (tooLarge) return fail("too-long");
+  const body = requestSchema.safeParse(json);
   if (!body.success) return fail("bad-request");
   const { text } = body.data;
   if (text.length > MAX_TEXT_LENGTH) return fail("too-long");

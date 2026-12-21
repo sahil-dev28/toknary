@@ -149,6 +149,21 @@ describe("handleCreateLead", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  // Otherwise anyone could use up someone else's daily emails with fake ids.
+  it("doesn't count an email for a report that doesn't exist", async () => {
+    const { deps, reports } = setup({ emailLimiter: memoryRateLimiter({ max: 1, windowMs: 60_000 }) });
+    reports.find.mockResolvedValueOnce(null);
+    expect((await post(deps, { ...LEAD, reportId: "b".repeat(22) })).status).toBe(404);
+    expect((await post(deps, LEAD)).status).toBe(201);
+  });
+
+  it("never logs the visitor's IP address when a limit can't be checked", async () => {
+    const down = { check: async () => Promise.reject(new Error("ERR, command was: [\"toknary:leads:1.2.3.4\"]")) };
+    const { deps } = setup({ ipLimiter: down });
+    expect((await post(deps, LEAD)).body).toEqual({ ok: false, reason: "off" });
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("1.2.3.4");
+  });
+
   it("never sends an email address to the rate limiter as it is", async () => {
     const check = vi.fn(async () => ({ allowed: true as const }));
     const { deps } = setup({ emailLimiter: { check } });

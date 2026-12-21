@@ -36,7 +36,9 @@ export async function checkLimit(
   name: string,
 ): Promise<LimitCheck> {
   const limit = await limiter.check(key).catch((error: unknown) => {
-    logError(`check the ${name} rate limit`, error);
+    // The name only: Upstash's message repeats the key, which holds the IP.
+    const errorName = error instanceof Error ? error.name : "Unknown";
+    console.error(`Could not check the ${name} rate limit`, { name: errorName });
     return null;
   });
   if (!limit) return { ok: false, reason: "off" };

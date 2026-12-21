@@ -10,8 +10,10 @@ const db = createDbClient({
 });
 const reportExists = db ? reportExistsCheck(reportStore(db).exists) : null;
 
-/** Only report pages, not their preview images. */
-export const config = { matcher: "/r/:id" };
+/** Report pages and their preview images. */
+export const config = {
+  matcher: ["/r/:id", "/r/:id/opengraph-image", "/r/:id/twitter-image"],
+};
 
 /**
  * Pages stream, and streaming starts with a 200. So a missing report is
@@ -21,6 +23,9 @@ export async function proxy(request: NextRequest) {
   const id = request.nextUrl.pathname.split("/")[2] ?? "";
   if (!reportExists || id === "sample" || (await reportExists(id))) {
     return NextResponse.next();
+  }
+  if (request.nextUrl.pathname.endsWith("-image")) {
+    return new Response(null, { status: 404 });
   }
   // "sample" is the build-time example, which is always "not found".
   return NextResponse.rewrite(new URL("/r/sample", request.url), { status: 404 });
