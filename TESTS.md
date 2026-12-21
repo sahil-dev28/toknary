@@ -8,7 +8,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-The tests need no API key and no network: Gemini's answers, Redis and Supabase are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
+On 21 December 2026: 328 tests in 39 files, all passing. The tests need no API key and no network: Gemini's answers, Redis and Supabase are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
 
 ## Test list
 
@@ -34,6 +34,7 @@ The tests need no API key and no network: Gemini's answers, Redis and Supabase a
 | `src/lib/leads/create.test.ts` | The lead route: saved before emailing, limits per IP and per address, hidden bot field, failures |
 | `src/lib/leads/email.test.ts` | The email text, HTML escaping, sending through Resend and its failures |
 | `src/lib/sharing/requests.test.ts` | The browser's side of saving and emailing: answers, error pages, no network |
+| `src/lib/reports/exists.test.ts` | The 404 check for report links: impossible ids, remembered reports, database down |
 | `src/lib/site-url.test.ts` | The site address used in previews and emails |
 | `src/lib/db/stores.test.ts` | Saving and reading reports, saving leads, database errors without personal data |
 | `src/lib/intake/output.test.ts` | Checking the AI's answer |

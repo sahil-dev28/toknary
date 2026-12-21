@@ -2,49 +2,79 @@
 
 See how much you could save on your LLM API bill.
 
-> TODO: 2–3 sentences on what Toknary is and who it's for.
+Toknary is a free calculator for engineers and founders who pay for LLM APIs. Describe your workloads in a sentence or a short form, and it shows what you spend today, which cheaper models meet your quality needs, and how much prompt caching, batch pricing and routing would save, with every price traced to the provider's official page. When there is little to save, it says so.
 
-**Live app:** TODO: deployed URL
+**Live app:** https://toknary.vercel.app
 
 ## Screenshots
 
-TODO: add at least 3 screenshots.
+<!-- TODO: add at least 3 screenshots. -->
 
 ## Demo video
 
-TODO: demo video link.
+<!-- TODO: demo video link. -->
 
 ## Quick start
 
 ### Install
 
-TODO
+You need Node.js 20 or later and pnpm 10.
+
+```bash
+git clone https://github.com/sahil-dev28/toknary.git
+cd toknary
+pnpm install
+cp .env.example .env.local
+```
 
 ### Run locally
 
-TODO
+```bash
+pnpm dev
+```
+
+Open http://localhost:3000. The calculator works with an empty `.env.local`. During development, rate limits and the spend cap are kept in memory when Upstash isn't set up. The AI box needs `LLM_API_KEY`; saving and sharing need Supabase.
+
+To set up the database, create a Supabase project and run `supabase/schema.sql` once in its SQL editor.
 
 ### Deploy
 
-TODO
+1. Import the GitHub repository in Vercel. It detects Next.js; no build settings are needed.
+2. Add the environment variables below in the Vercel project settings.
+3. Deploy. In production, the AI intake stays off unless Upstash is set up, so the spend cap is always enforced.
 
 ### Environment variables
 
-TODO: list every variable from `.env.example` and what it's for.
+All of them are server-only. None starts with `NEXT_PUBLIC_`, so none reaches the browser.
+
+| Variable | What it's for | Without it |
+|---|---|---|
+| `LLM_API_KEY` | Gemini API key for the plain-English intake | The AI box is hidden; the form works |
+| `LLM_DAILY_SPEND_CAP_USD` | Daily AI budget in USD. Can lower $5, never raise it | $5 |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits and the daily spend cap | In production: AI, saving and leads are off. In development: counted in memory |
+| `SUPABASE_URL` | Full project URL, like `https://<project>.supabase.co` | Saving, sharing and leads are off |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret key (`sb_secret_...`) | Same as above |
+| `RESEND_API_KEY` | Sends the report link by email | Leads are saved; the page shows the link instead |
+| `SITE_URL` | Public address for links in emails and previews | Vercel's production domain, or localhost |
 
 ## Scripts
 
-TODO: describe `dev`, `build`, `lint`, `typecheck` and `test`.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Starts the development server |
+| `pnpm build` | Builds for production |
+| `pnpm start` | Runs the production build |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Generates Next.js route types, then runs `tsc` |
+| `pnpm test` | All tests, once (Vitest). See [TESTS.md](./TESTS.md) |
 
 ## Decisions
-
-TODO: 5 trade-offs and why.
 
 1. **The AI intake is switched off in the EEA, Switzerland and the UK.** It runs on Gemini's free tier, and [Google's terms](https://aistudio.google.com/docs/terms) allow only the paid tier for users there. Turning it off for everyone would hide the feature, and a paid key would need billing for a demo. So the server checks the visitor's country (Vercel's `x-vercel-ip-country` header) before calling Gemini, and those visitors are pointed to the manual form. If the country is unknown, as on localhost, the AI stays on. The list is the EU and EEA countries [as listed by GOV.UK](https://www.gov.uk/eu-eea), Switzerland and the UK. It also includes seven EU territories with their own country codes (GF, GP, MQ, YT, RE, MF, AX), added conservatively from general knowledge, not from a checked source. The trade-off: location by IP address isn't exact, and a VPN gets around it. With a paid key, this check can be removed.
 2. **Report emails come from Resend's test sender, so most visitors won't get them.** There is no verified domain, and without one Resend delivers only to the address the account was opened with. Buying a domain for a demo seemed wrong, so the page never depends on the email: after saving, it always shows the report link, and if the email can't be sent it says "We couldn't email you, but here's your link". The lead is saved either way. A verified domain would remove this limit without code changes, apart from the sender address in `src/lib/leads/email.ts`.
 3. **Reports store inputs and a date, and are priced again when viewed.** A report row holds the workloads and the day it was made, not the results. That is simpler, keeps totals out of the browser's hands (nobody can save a made-up saving), and a corrected price also fixes old reports. The cost: a price correction can change the numbers in a report someone already shared. Pages are cached, so this happens only after a new deploy.
-4. TODO
-5. TODO
+4. **AI only turns text into form values; all math is plain code in the browser.** The LLM never calculates a cost or picks a model. Its answer is checked against a schema, any number the visitor didn't write is marked as guessed, and the visitor reviews every card before anything is calculated. The engine is deterministic and tested, so the same input always gives the same report, it costs nothing per visitor, and it works when the AI is down. The trade-off: the AI can't help with questions the form doesn't ask, and visitors still have to check its guesses.
+5. **Limits fail closed, and the spend cap reserves money before each call.** Checking the total and then counting afterwards would let parallel requests pass the $5 cap together. So each AI call first reserves its worst-case cost ($0.018) in one atomic Redis script, and settles to the real cost afterwards. If Upstash can't be reached, the AI, saving and the lead form turn off instead of running unchecked; Upstash's own library would let requests through on a timeout, so the code treats that as an error. The trade-off: an Upstash outage switches those features off, and calls that fail without a usage report count at the worst-case cost, so the cap can be reached a little early. The calculator itself never depends on any of it.
 
 ### Cost engine assumptions
 

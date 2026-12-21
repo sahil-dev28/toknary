@@ -2,15 +2,67 @@
 
 ## System diagram
 
-TODO: Mermaid or ASCII diagram.
+```mermaid
+flowchart LR
+  subgraph Browser
+    Intake[Plain-English box]
+    Form[Workload form<br/>saved in localStorage]
+    Engine[Cost engine<br/>plain TypeScript]
+    Results[Results page]
+  end
+
+  subgraph Vercel["Next.js on Vercel"]
+    IntakeAPI["POST /api/intake"]
+    ReportsAPI["POST /api/reports"]
+    LeadsAPI["POST /api/leads"]
+    Proxy["Proxy: 404 for unknown ids"]
+    Page["/r/[id] page + preview image"]
+  end
+
+  Gemini[(Gemini API)]
+  Upstash[(Upstash Redis<br/>rate limits, daily spend)]
+  Supabase[(Supabase Postgres<br/>reports, leads)]
+  Resend[(Resend)]
+
+  Intake --> IntakeAPI --> Gemini
+  IntakeAPI -.limits.-> Upstash
+  IntakeAPI --> Form --> Engine --> Results
+  Results --> ReportsAPI --> Supabase
+  Results --> LeadsAPI --> Supabase
+  LeadsAPI --> Resend
+  ReportsAPI -.limits.-> Upstash
+  LeadsAPI -.limits.-> Upstash
+  Proxy --> Page
+  Proxy -.exists?.-> Supabase
+  Page --> Supabase
+  Page --> Engine2[Cost engine, same code]
+```
 
 ## Data flow
 
-TODO: from plain-English input to final report.
+From a sentence to a shared report:
+
+1. **Plain English in.** The visitor types a description. `POST /api/intake` checks its size, the API key, the visitor's region and the rate limit, and reserves the worst-case cost against the daily cap.
+2. **AI to structured data.** Gemini answers in JSON against a schema. The server checks it with Zod and the form's own rules, and marks every number the visitor didn't write as guessed. One bad value rejects the whole answer.
+3. **Review.** The workloads appear as form cards with "Guessed" badges. The visitor edits them. Nothing is calculated yet, and the form is saved in `localStorage`.
+4. **Calculate.** "Show my savings" checks the form with Zod and runs the cost engine in the browser: downgrade, routing, caching, batch, then committed capacity apart. No server call, no AI.
+5. **Share or save.** The first share or email click sends the workloads, not the totals, to `POST /api/reports`. The server checks them again, sets the date, and saves them under a random 128-bit id.
+6. **Public page.** `/r/<id>` first passes the proxy, which answers 404 for an unknown id. The page loads the saved workloads (cached), runs the same engine with the saved date, and shows the same numbers. The preview image is made the same way.
+7. **Lead and email.** `POST /api/leads` saves the email next to the report id, then sends the link through Resend. If the email fails, the page shows the link anyway.
+
+If the AI fails at step 1 or 2, the page says why and the manual form keeps working. If Supabase or Upstash is down at step 5 or 7, saving says it is unavailable and the results stay on screen.
 
 ## Stack choice
 
-TODO: why this stack.
+- **Next.js 16 (App Router) and TypeScript.** One codebase for the page, the API routes, the proxy and the generated preview images, deployed to Vercel with no extra setup. Server routes keep every key out of the browser. TypeScript, because the engine's correctness depends on types: model ids, tiers and lever results.
+- **The engine runs in the browser.** It is plain TypeScript with no AI and no I/O, so results are instant, free per visitor, and the same code renders shared reports on the server.
+- **Zod 4** checks everything that crosses a boundary: form input, the AI's answer, API bodies and database rows.
+- **Tailwind and shadcn/ui** for a small, accessible UI. The chart is plain HTML bars, so no chart library to download.
+- **Gemini 3.5 Flash-Lite** for the intake: structured JSON output and a free tier, so the demo costs $0. Claude Haiku was the plan and is cheaper per token, but it has no free tier.
+- **Supabase (Postgres)** for reports and leads: a real database with row level security, constraints and a free plan.
+- **Upstash Redis** for the rate limits and the spend cap: it works over HTTP from serverless functions, and runs a script atomically, which the cap needs.
+- **Resend** for email: one HTTP call, free plan.
+- **Vitest** for the tests, and GitHub Actions for lint, type-check and tests on every push.
 
 ## Bounding LLM cost and latency
 
@@ -89,4 +141,12 @@ Two Supabase tables, defined in `supabase/schema.sql`:
 
 ## Scaling to 10,000 reports a day
 
-TODO
+10,000 reports a day is about one every nine seconds, so most of the system is already fine. The calculation runs in each visitor's browser and costs nothing on our side. What would change:
+
+- **The AI budget comes first.** If a third of visitors use the intake, that is about 3,300 calls a day. At the measured $0.001 to $0.002 per call, that is $3 to $7 a day, right at the $5 cap. I would move to a paid Gemini key (which also lifts the EU/UK region block), raise the cap on purpose, and cache answers for identical descriptions. The reserve-then-settle cap already holds across any number of server instances.
+- **Report pages need a shared cache.** `"use cache"` keeps pages in each server instance's memory. With many instances, most first views would reach Supabase. I would use a shared cache handler (`"use cache: remote"`) and let the CDN cache the preview images, which never change.
+- **The proxy's memory of known reports must be bounded.** It remembers every report id it has seen; at this volume that needs a size limit (an LRU), or a check in Redis instead of Supabase.
+- **Supabase:** about 300,000 new reports a month. The tables are small (one JSON column per report), but the free plan's storage would run out within months. A paid plan, plus deleting unshared reports after a while, solves that.
+- **Email:** a verified domain (see README, Decisions) and a paid Resend plan, because the free plan has a daily sending limit.
+- **Monitoring:** an alert when the spend cap is hit or the AI's failure rate rises, so the cap is a safety net and not the normal state.
+
