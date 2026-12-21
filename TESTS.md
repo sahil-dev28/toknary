@@ -8,7 +8,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-On 21 December 2026: 328 tests in 39 files, all passing. The tests need no API key and no network: Gemini's answers, Redis and Supabase are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
+On 21 December 2026: 331 tests in 39 files, all passing. The tests need no API key and no network: Gemini's answers, Redis and Supabase are faked. They run in Node with Vitest. There are no automated browser tests; the pages were checked by hand in a real browser.
 
 ## Test list
 
