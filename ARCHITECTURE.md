@@ -74,6 +74,7 @@ Two Supabase tables, defined in `supabase/schema.sql`:
 - **Report links can't be guessed:** each id is 128 random bits.
 - **Only inputs are stored, not results.** Unknown fields, such as the AI's note about a workload, are dropped before saving.
 - **`POST /api/reports` accepts workloads only, never totals,** so nobody can share a savings figure they made up. The server sets the date. Limits: 10 reports per IP every 10 minutes, at most 20 workloads, a 32 KB body. Without Supabase, or without a working rate limit, saving is off and the calculator still works.
+- **The public page `/r/<id>`** reads the report once and caches it, because a saved report never changes. It is priced as of the day it was made, so it shows the numbers the visitor saw. It is kept out of search results (`noindex`). A link with an unknown id shows a "not found" page, but with status 200: the page starts streaming before the lookup finishes.
 
 ## Scaling to 10,000 reports a day
 

@@ -29,6 +29,8 @@ The tests need no API key and no network: Gemini's answers, Redis and Supabase a
 | `src/lib/reports/create.test.ts` | The save-report route: only workloads are kept, limits, failures |
 | `src/lib/limits/setup.test.ts` | Which rate limit runs where: Upstash, memory in development, none in production without Upstash |
 | `src/lib/limits/client-ip.test.ts` | Reading the visitor's IP address |
+| `src/lib/reports/view.test.ts` | A shared report is priced as on the day it was made; honest titles |
+| `src/lib/site-url.test.ts` | The site address used in previews and emails |
 | `src/lib/db/stores.test.ts` | Saving and reading reports, saving leads, database errors without personal data |
 | `src/lib/intake/output.test.ts` | Checking the AI's answer |
 | `src/lib/intake/handler.test.ts` | The intake route: limits, region, retry, time limit, failures, logging |

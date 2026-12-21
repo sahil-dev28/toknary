@@ -17,7 +17,7 @@ import { showsMeterlineBox } from "@/lib/report/offers";
 export function Results({
   report,
   priceChanges,
-  outOfDate,
+  outOfDate = false,
   formId,
   headingRef,
 }: {
@@ -25,16 +25,17 @@ export function Results({
   /** Announced changes the report's prices already include. */
   readonly priceChanges: readonly PriceChange[];
   /** True when the form changed after this report was made. */
-  readonly outOfDate: boolean;
-  readonly formId: string;
-  readonly headingRef: Ref<HTMLHeadingElement>;
+  readonly outOfDate?: boolean;
+  /** The form that "Update results" submits. Not on a shared report. */
+  readonly formId?: string;
+  readonly headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const meterlineBox = showsMeterlineBox(report);
   return (
     <section aria-labelledby="results-title" className="flex flex-col gap-5">
       <div className="rounded-2xl border bg-card p-5 shadow-xs sm:p-8">
         <div role="status">
-          {outOfDate && (
+          {outOfDate && formId && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               <p>You changed the form, so these results are out of date.</p>
               <Button type="submit" form={formId} variant="outline" size="lg">
